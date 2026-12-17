@@ -1,0 +1,3985 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Chat K10 — Sem login (instância B)</title>
+<meta name="robots" content="noindex,follow">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    * { box-sizing: border-box; }
+    :focus-visible { outline: 3px solid #ffbf47; outline-offset: 2px; }
+    .sync-banner { display:flex; gap:10px; align-items:center; flex-wrap:wrap; background:#fff3cd; color:#664d03; border:1px solid #ffecb5; border-radius:5px; padding:10px 14px; margin-bottom:20px; font-size:14px; }
+    .sync-banner button { background:#664d03; color:#fff; border:none; border-radius:4px; padding:6px 12px; cursor:pointer; }
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f4f4f4;
+    }
+    #root {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #007bff;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 5px;
+      margin-bottom: 20px;
+    }
+    .app-title {
+      margin: 0;
+      font-size: 24px;
+    }
+    .header-buttons {
+      display: flex;
+      gap: 10px;
+    }
+    .header-button {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+    .header-button:hover {
+      background-color: rgba(255,255,255,0.15);
+    }
+    .user-info-container {
+      background-color: white;
+      padding: 15px;
+      border-radius: 5px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .username {
+      font-weight: bold;
+      color: #333;
+    }
+    .user-edit-button {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    .user-name-form {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .user-name-form input {
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 3px;
+      width: 200px;
+      max-width: 60vw;
+    }
+    .user-name-form button {
+      background-color: #28a745;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    .user-name-form button:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+    .peer-id-container {
+      background-color: white;
+      padding: 15px;
+      border-radius: 5px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .peer-id-text {
+      font-weight: bold;
+      color: #333;
+      word-break: break-all;
+    }
+    .peer-id-container button {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    .status-chip {
+      font-size: 12px;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-weight: bold;
+      border: 1px solid transparent;
+    }
+    .status-chip.online { color: #28a745; border-color: #28a745; }
+    .status-chip.connecting { color: #b8860b; border-color: #b8860b; }
+    .status-chip.offline { color: #dc3545; border-color: #dc3545; }
+    .chat-main-container {
+      display: flex;
+      gap: 20px;
+      height: calc(100vh - 300px);
+      min-height: 420px;
+    }
+    .conversations-list {
+      width: 300px;
+      max-width: 100%;
+      background-color: white;
+      border-radius: 5px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      overflow-y: auto;
+    }
+    .conversation-item {
+      padding: 15px;
+      border-bottom: 1px solid #eee;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .conversation-item:hover {
+      background-color: #f0f6ff;
+    }
+    .conversation-item.selected {
+      background-color: #e6f3ff;
+    }
+    .conversation-name {
+      font-weight: bold;
+      color: #333;
+    }
+    .conversation-peer-id {
+      font-size: 12px;
+      color: #666;
+    }
+    .conversation-status {
+      font-size: 11px;
+      color: #28a745;
+      font-weight: bold;
+    }
+    .conversation-status.connecting {
+      color: #999;
+      font-weight: normal;
+    }
+    .chat-messages-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background-color: white;
+      border-radius: 5px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      min-width: 0;
+    }
+    .chat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 15px;
+      border-bottom: 1px solid #eee;
+      flex-wrap: wrap;
+    }
+    .chat-header-title {
+      font-weight: bold;
+      color: #333;
+    }
+    .chat-header-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .reconnect-button {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .chat-messages {
+      flex: 1;
+      padding: 15px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .message-bubble {
+      max-width: 70%;
+      padding: 10px;
+      border-radius: 10px;
+      position: relative;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+    }
+    .message-bubble.sent {
+      background-color: #007bff;
+      color: white;
+      align-self: flex-end;
+    }
+    .message-bubble.received {
+      background-color: #e9ecef;
+      color: #333;
+      align-self: flex-start;
+    }
+    .chat-user-bubble {
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+    .message-timestamp {
+      font-size: 10px;
+      color: #999;
+      margin-top: 5px;
+      text-align: right;
+    }
+    .file-link {
+      color: inherit;
+      text-decoration: underline;
+    }
+    .file-note {
+      font-size: 11px;
+      opacity: 0.8;
+    }
+    .audio-player {
+      width: 220px;
+      max-width: 100%;
+      margin-top: 5px;
+    }
+    .chat-input-container {
+      display: flex;
+      padding: 10px;
+      border-top: 1px solid #eee;
+      gap: 10px;
+      align-items: center;
+    }
+    .voice-button {
+      padding: 8px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .voice-button.recording {
+      background-color: #ff5722;
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    .voice-button:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+    .attach-button, .send-button {
+      padding: 8px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .attach-button:disabled, .send-button:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+    .message-input-container {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+    .emoji-button {
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      margin-right: 5px;
+    }
+    .message-input {
+      width: 100%;
+      padding: 8px 40px 8px 40px;
+      border: 1px solid #ddd;
+      border-radius: 20px;
+      outline: none;
+      min-width: 0;
+    }
+    .message-input:disabled {
+      background-color: #f4f4f4;
+      cursor: not-allowed;
+    }
+    .emoji-panel {
+      position: absolute;
+      bottom: 50px;
+      left: 0;
+      background-color: white;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      width: 300px;
+      max-width: calc(100vw - 70px);
+      max-height: 220px;
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+    }
+    .emoji-panel-header {
+      background-color: #007bff;
+      color: white;
+      padding: 5px 10px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-radius: 5px 5px 0 0;
+    }
+    .emoji-close {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+    .emoji-panel-content {
+      display: flex;
+      flex-wrap: wrap;
+      padding: 10px;
+      overflow-y: auto;
+    }
+    .emoji-item {
+      font-size: 24px;
+      padding: 5px;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    .emoji-item:hover {
+      background-color: #f0f0f0;
+    }
+    .emoji-panel-footer {
+      padding: 5px 10px;
+      border-top: 1px solid #ddd;
+    }
+    .barra-rolagem-label {
+      font-size: 12px;
+      color: #666;
+    }
+    .contact-form {
+      background-color: white;
+      padding: 15px;
+      border-radius: 5px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .contact-form-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+    .contact-form input {
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 3px;
+      flex: 1;
+      min-width: 140px;
+    }
+    .contact-form input.id-field {
+      text-transform: uppercase;
+    }
+    .contact-form button {
+      background-color: #28a745;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    .field-error {
+      color: red;
+      font-size: 12px;
+    }
+    .back-button {
+      background-color: #6c757d;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 3px;
+      cursor: pointer;
+      margin-bottom: 15px;
+    }
+    .connected-peers {
+      background-color: white;
+      padding: 15px;
+      border-radius: 5px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .peer-item {
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+    .peer-item:hover {
+      background-color: #f0f6ff;
+    }
+    .peer-item:last-child {
+      border-bottom: none;
+    }
+    .peer-item button {
+      background-color: #dc3545;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    .empty-state {
+      color: #999;
+      text-align: center;
+      padding: 30px 10px;
+      font-size: 14px;
+    }
+    .error-message {
+      background-color: #f8d7da;
+      color: #721c24;
+      padding: 20px;
+      border-radius: 5px;
+      text-align: center;
+      margin: 20px;
+    }
+    .error-message button {
+      background-color: #dc3545;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 3px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .progress-container {
+      margin-top: 5px;
+    }
+    .progress-bar {
+      width: 100%;
+      background-color: #f0f0f0;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .progress {
+      height: 5px;
+      background-color: #007bff;
+      transition: width 0.3s ease;
+    }
+    .progress.failed {
+      background-color: #dc3545;
+    }
+    .transfer-error {
+      color: #dc3545;
+      font-size: 11px;
+      margin-top: 4px;
+      font-weight: bold;
+    }
+    .green-delete-icon {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      color: #28a745;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .green-delete-icon:hover {
+      color: #218838;
+    }
+    .green-delete-icon i {
+      pointer-events: none;
+    }
+    .video-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    .video-player, .local-video-player {
+      width: 320px;
+      max-width: 100%;
+      height: 240px;
+      background-color: #000;
+      border-radius: 5px;
+    }
+    .local-video-player {
+      border: 2px solid #007bff;
+    }
+    .video-label {
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+    .audio-call-container {
+      background-color: white;
+      padding: 15px;
+      border-radius: 5px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .call-end-button {
+      background-color: #dc3545;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    .toast-container {
+      position: fixed;
+      top: 15px;
+      right: 15px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: min(340px, calc(100vw - 30px));
+    }
+    .toast {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      color: white;
+      font-size: 14px;
+      line-height: 1.45;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+      animation: toast-in 0.2s ease;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+    }
+    .toast-text { flex: 1; }
+    .toast-close {
+      flex: 0 0 auto;
+      min-width: 32px;
+      min-height: 32px;
+      margin: -6px -8px -6px 0;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.18);
+      color: white;
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .toast-success { background-color: #28a745; }
+    .toast-error { background-color: #dc3545; }
+    .toast-info { background-color: #007bff; }
+    @keyframes toast-in {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: none; }
+    }
+    body.dark-mode {
+      background-color: #121212;
+      color: #e0e0e0;
+    }
+    .dark-mode .app-header {
+      background-color: #1f1f1f;
+    }
+    .dark-mode .user-info-container,
+    .dark-mode .peer-id-container,
+    .dark-mode .contact-form,
+    .dark-mode .connected-peers,
+    .dark-mode .chat-messages-container,
+    .dark-mode .conversations-list,
+    .dark-mode .audio-call-container,
+    .dark-mode .video-container {
+      background-color: #1e1e1e;
+      color: #e0e0e0;
+    }
+    .dark-mode .username,
+    .dark-mode .peer-id-text,
+    .dark-mode .chat-header-title,
+    .dark-mode .conversation-name {
+      color: #e0e0e0;
+    }
+    .dark-mode .conversation-item,
+    .dark-mode .peer-item,
+    .dark-mode .conversations-list h4,
+    .dark-mode .chat-header,
+    .dark-mode .chat-input-container {
+      border-bottom-color: #2a2a2a;
+      border-top-color: #2a2a2a;
+    }
+    .dark-mode .conversation-item:hover,
+    .dark-mode .peer-item:hover {
+      background-color: #262626;
+    }
+    .dark-mode .conversation-item.selected {
+      background-color: #0d2f4f;
+    }
+    .dark-mode .message-bubble.received {
+      background-color: #2e2e2e;
+      color: #e0e0e0;
+    }
+    .dark-mode .message-input,
+    .dark-mode .user-name-form input,
+    .dark-mode .contact-form input {
+      background-color: #333;
+      color: #fff;
+      border: 1px solid #555;
+    }
+    .dark-mode .message-input:disabled {
+      background-color: #2a2a2a;
+    }
+    .dark-mode .emoji-panel {
+      background-color: #2a2a2a;
+      border-color: #444;
+    }
+    .dark-mode .emoji-item:hover {
+      background-color: #3a3a3a;
+    }
+    .dark-mode .emoji-panel-footer {
+      border-top-color: #444;
+    }
+    .dark-mode .barra-rolagem-label,
+    .dark-mode .conversation-peer-id {
+      color: #999;
+    }
+    .dark-mode .video-label {
+      color: #e0e0e0;
+    }
+    .dark-mode .progress-bar {
+      background-color: #444;
+    }
+    /* Fase 2 — aviso de chamada recebida (aceitar/recusar). Nenhuma mídia
+       é ativada antes do aceite explícito do usuário. */
+    .incoming-call-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10001;
+      background-color: rgba(0,0,0,0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    }
+    .incoming-call-card {
+      background-color: white;
+      color: #333;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 14px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+    }
+    .dark-mode .incoming-call-card { background-color: #1e1e1e; color: #e0e0e0; }
+    .incoming-call-icon { font-size: 44px; margin-bottom: 8px; }
+    .incoming-call-card h2 { margin: 0 0 8px; font-size: 22px; }
+    .incoming-call-name { margin: 0; font-size: 18px; font-weight: bold; overflow-wrap: anywhere; }
+    .incoming-call-id { margin: 4px 0 0; font-size: 13px; color: #666; overflow-wrap: anywhere; }
+    .dark-mode .incoming-call-id { color: #999; }
+    .incoming-call-note { margin: 12px 0 0; font-size: 14px; color: #555; }
+    .dark-mode .incoming-call-note { color: #bbb; }
+    .incoming-call-actions { display: flex; gap: 12px; margin-top: 20px; }
+    .incoming-call-actions button {
+      flex: 1;
+      min-height: 52px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      color: white;
+      cursor: pointer;
+    }
+    .incoming-call-actions button:disabled { opacity: 0.6; cursor: wait; }
+    .incoming-call-accept { background-color: #28a745; }
+    .incoming-call-reject { background-color: #dc3545; }
+
+    /* Fase 1 — responsividade: no celular/tablet estreito o chat vira um
+       aplicativo de tela cheia (100dvh): cabecalho e paineis compactos,
+       lista de conversas limitada, area de mensagens flexivel que encolhe
+       (inclusive com o teclado virtual aberto) e campo de mensagem sempre
+       visivel. Desktop (>768px e altura normal) nao e alterado. */
+    @media (max-width: 768px), (orientation: landscape) and (max-height: 500px) and (max-width: 1024px) {
+      html, body { height: 100%; }
+      body { overflow: hidden; }
+      #root {
+        max-width: none;
+        height: 100vh;
+        height: 100dvh;
+        padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+        display: flex;
+        flex-direction: column;
+      }
+      .app-shell {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .app-header {
+        flex: none;
+        padding: 4px 8px 4px 12px;
+        margin-bottom: 8px;
+        border-radius: 8px;
+      }
+      .app-title { font-size: 18px; min-width: 0; overflow-wrap: anywhere; }
+      .header-buttons { flex: none; gap: 4px; }
+      .header-button {
+        min-width: 44px;
+        min-height: 44px;
+        padding: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .user-info-container, .peer-id-container {
+        flex: none;
+        padding: 6px 10px;
+        margin-bottom: 8px;
+        border-radius: 8px;
+      }
+      .username, .peer-id-text, .conversation-name, .chat-header-title {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .peer-id-container { flex-wrap: nowrap; gap: 6px; }
+      .peer-id-text { font-size: 14px; white-space: nowrap; }
+      .peer-id-container > div { flex: none; flex-wrap: nowrap !important; gap: 6px !important; }
+      .status-chip { font-size: 11px; padding: 2px 7px; white-space: nowrap; }
+      .peer-id-container button { padding: 8px 10px; }
+      .user-name-form { flex-wrap: nowrap; }
+      .user-name-form input {
+        flex: 1;
+        min-width: 0;
+        width: auto;
+        max-width: none;
+        min-height: 44px;
+      }
+      .user-edit-button, .user-name-form button, .peer-id-container button,
+      .contact-form button, .back-button, .call-end-button, .reconnect-button {
+        min-height: 44px;
+        padding: 8px 14px;
+      }
+      input, textarea, select { font-size: 16px; }
+      .video-container {
+        flex: 0 1 auto;
+        min-height: 0;
+        max-height: 34dvh;
+        overflow-y: auto;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 8px;
+      }
+      .video-player, .local-video-player {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 4 / 3;
+        max-height: 30dvh;
+      }
+      .audio-call-container { flex: none; padding: 8px 10px; margin-bottom: 8px; }
+      .chat-manager, .contacts-screen {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .contacts-screen { overflow-y: auto; }
+      .contacts-screen h2 { margin: 4px 0 12px; font-size: 20px; }
+      .contact-form { padding: 12px; margin-bottom: 12px; }
+      .contact-form-row { flex-direction: column; align-items: stretch; }
+      .contact-form input { min-height: 44px; width: 100%; min-width: 0; }
+      .peer-item { min-height: 56px; padding: 8px 10px; overflow-wrap: anywhere; }
+      .peer-item button { min-width: 44px; min-height: 44px; }
+      .chat-main-container {
+        flex: 1;
+        min-height: 0;
+        height: auto;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .conversations-list {
+        flex: 0 1 auto;
+        width: 100%;
+        max-height: min(190px, 27dvh);
+        border-radius: 8px;
+      }
+      .conversation-item { min-height: 56px; padding: 10px 12px; }
+      .conversation-peer-id { overflow-wrap: anywhere; }
+      [data-testid="start-voice-button"], [data-testid="end-voice-button"],
+      [data-testid="toggle-video-button"] {
+        width: 44px !important;
+        height: 44px !important;
+        min-width: 44px;
+        min-height: 44px;
+      }
+      .chat-messages-container { flex: 1; min-height: 0; border-radius: 8px; }
+      .chat-header { flex: none; padding: 6px 10px; }
+      .chat-messages {
+        flex: 1;
+        min-height: 0;
+        max-height: none;
+        padding: 10px;
+      }
+      .message-bubble { max-width: 88%; overflow-wrap: anywhere; }
+      .message-bubble img, .message-bubble video, .audio-player { max-width: 100%; }
+      .chat-input-container {
+        flex: none;
+        gap: 6px;
+        padding: 8px;
+        padding-bottom: max(8px, env(safe-area-inset-bottom));
+      }
+      .voice-button, .attach-button, .send-button {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+      }
+      .emoji-button {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+        margin-right: 0;
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .message-input {
+        min-height: 44px;
+        padding: 10px 14px;
+        font-size: 16px;
+      }
+      .emoji-panel {
+        width: min(300px, calc(100vw - 32px));
+        max-width: calc(100vw - 32px);
+        max-height: 45dvh;
+        bottom: 54px;
+      }
+      .emoji-item { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+      .emoji-close { min-width: 44px; min-height: 44px; }
+      .toast-container {
+        top: max(10px, env(safe-area-inset-top));
+        right: max(10px, env(safe-area-inset-right));
+        left: max(10px, env(safe-area-inset-left));
+        max-width: none;
+      }
+      .error-message { margin: 8px; max-height: 100%; overflow-y: auto; }
+      .google-auth-screen {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      }
+      .google-auth-card { padding: 22px 18px; }
+      .google-auth-button { width: 100%; min-height: 48px; font-size: 16px; }
+    }
+    /* Paisagem em tela baixa (celular deitado): lista ao lado da conversa. */
+    @media (orientation: landscape) and (max-height: 500px) and (max-width: 1024px) {
+      .app-header, .user-info-container, .peer-id-container { margin-bottom: 5px; }
+      .user-info-container, .peer-id-container { padding: 4px 10px; }
+      .chat-main-container { flex-direction: row; gap: 8px; }
+      .conversations-list {
+        flex: none;
+        width: min(260px, 34vw);
+        max-height: none;
+      }
+      .chat-messages-container { min-width: 0; }
+      .video-container { max-height: 26dvh; }
+    }
+    /* Altura muito baixa (teclado virtual aberto): compacta o topo e a lista
+       para o campo de mensagem continuar visivel. */
+    @media (max-width: 768px) and (max-height: 500px) {
+      #root { padding-top: max(5px, env(safe-area-inset-top)); padding-bottom: max(5px, env(safe-area-inset-bottom)); }
+      .app-header, .user-info-container, .peer-id-container { margin-bottom: 5px; }
+      .user-info-container, .peer-id-container { padding: 4px 10px; }
+      .conversations-list { max-height: 16dvh; }
+      .chat-header { padding: 4px 10px; }
+      .chat-input-container { padding-top: 6px; padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <div id="cdn-fallback" hidden style="max-width:560px;margin:40px auto;padding:24px;font-family:Arial,sans-serif;text-align:center;background:#fff;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.12)">
+    <h1>Chat K10</h1>
+    <p>Não foi possível carregar o aplicativo. As bibliotecas são baixadas de um CDN (cdnjs) e a conexão pode ter falhado ou sido bloqueada pela rede.</p>
+    <p>Verifique sua conexão com a internet e <button type="button" onclick="window.location.reload()">recarregue a página</button>.</p>
+  </div>
+  <noscript><p style="text-align:center;font-family:Arial,sans-serif">O Chat K10 precisa de JavaScript ativado para funcionar.</p></noscript>
+  <script>
+    // Fallback sem CDN: se o React não montar em alguns segundos, avisa em
+    // vez de deixar uma tela branca silenciosa. Some assim que o app monta.
+    (function () {
+      var tries = 0;
+      var iv = setInterval(function () {
+        var root = document.getElementById('root');
+        var fb = document.getElementById('cdn-fallback');
+        if (!root || !fb) { clearInterval(iv); return; }
+        if (root.childElementCount > 0) { fb.hidden = true; clearInterval(iv); return; }
+        tries += 1;
+        if (tries >= 10) fb.hidden = false;
+        if (tries >= 120) clearInterval(iv);
+      }, 500);
+    })();
+  </script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.1/peerjs.min.js"></script>
+
+  <script type="text/babel">
+    // ### 1. Estrutura HTML e Estilização CSS
+    // Estrutura da página (div#root), meta tags de responsividade/UTF-8 e bibliotecas
+    // externas (Font Awesome, React, ReactDOM, Babel e PeerJS via CDN).
+    //
+    // FIM
+
+    // ### 2. Configuração Inicial e Gerenciamento de Erros
+    // ErrorBoundary, instância A/B (namespace de chaves por arquivo — os dois
+    // HTMLs podem ficar abertos no mesmo navegador sem colisão de ID),
+    // perfil-por-aba dentro de cada arquivo (1ª aba = localStorage, abas
+    // extras = sessionStorage próprio), migração dos dados do app original
+    // (somente a instância A, a herdeira), utilitários e o hook usePersistentId.
+    console.log("Chat K10 (instância B, sem login): script carregando");
+
+    const { useState, useEffect, useRef, useMemo } = React;
+
+    // PARTE 1: ErrorBoundary e gerenciamento de identificadores persistentes
+    class ErrorBoundary extends React.Component {
+      state = { error: null };
+
+      static getDerivedStateFromError(error) {
+        console.error("ErrorBoundary caught error:", error);
+        return { error };
+      }
+
+      render() {
+        if (this.state.error) {
+          return (
+            <div className="error-message">
+              <h1>Erro na aplicação</h1>
+              <p>{this.state.error && this.state.error.message ? this.state.error.message : String(this.state.error)}</p>
+              <p>Verifique o console do navegador para mais detalhes.</p>
+              <button onClick={() => window.location.reload()}>Tentar novamente</button>
+            </div>
+          );
+        }
+        return this.props.children;
+      }
+    }
+
+    // ---- Instância do arquivo + perfil por aba ----
+    // Cada arquivo (A ou B) tem seu próprio namespace de chaves: os dois HTMLs
+    // podem ficar abertos no mesmo navegador sem colisão de ID do PeerJS.
+    // Dentro de cada arquivo, a primeira aba usa o localStorage (perfil
+    // principal, persistente) e abas adicionais do MESMO arquivo detectam-se
+    // via BroadcastChannel e usam o sessionStorage (perfil próprio por aba).
+    const APP_INSTANCE = 'B';
+    const TAB_TOKEN = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+    const TAB_STARTED_AT = Date.now();
+    let IS_PRIMARY_TAB = true;
+    let APP_STORAGE = window.localStorage;
+
+    const K = {
+      id: 'p2pChatClientId_' + APP_INSTANCE,
+      messages: 'p2pChatMessages_' + APP_INSTANCE,
+      contacts: 'p2pContacts_' + APP_INSTANCE,
+      userName: 'p2pUserName_' + APP_INSTANCE,
+      darkMode: 'p2pDarkMode_' + APP_INSTANCE
+    };
+    const MESSAGES_STORAGE_KEY = K.messages;
+    const PEER_ID_STORAGE_KEY = K.id;
+
+    // Adaptador de armazenamento: aponta para o perfil da aba atual.
+    // getItem devolve undefined quando a LEITURA FALHA (transiente) e null
+    // quando a chave simplesmente não existe — a distinção evita que um
+    // estado default vazio sobrescreva dados reais por engano.
+    const appStorage = {
+      getItem(key) {
+        try { return APP_STORAGE.getItem(key); } catch (err) { return undefined; }
+      },
+      setItem(key, value) {
+        try { APP_STORAGE.setItem(key, value); return true; } catch (err) { return false; }
+      },
+      removeItem(key) {
+        try { APP_STORAGE.removeItem(key); } catch (err) { /* noop */ }
+      }
+    };
+
+    const presenceChannel = (() => {
+      try {
+        return (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('chatk10_tabs_' + APP_INSTANCE) : null;
+      } catch (err) { return null; }
+    })();
+
+    // Migração dos dados do app original (chaves sem sufixo): SOMENTE a
+    // instância A, na aba primária, herda nome/ID/contatos/mensagens/tema —
+    // o arquivo B nunca rouba esses dados.
+    const migrateOriginalKeys = () => {
+      if (!IS_PRIMARY_TAB) return;
+      try {
+        if (APP_INSTANCE === 'B') {
+          // Ate a Fase 3 os dois arquivos usavam a instancia 'A' e
+          // compartilhavam ID/contatos/mensagens. Na primeira abertura do
+          // arquivo B, copia o perfil _A para _B (sem apagar o _A): nada se
+          // perde e, a partir dai, cada arquivo tem seu namespace. Se os
+          // dois forem abertos juntos logo apos a migracao, o PeerJS acusa
+          // o ID duplicado neste arquivo e um ID novo e gerado com aviso.
+          [['p2pChatClientId_A', K.id], ['p2pChatMessages_A', K.messages],
+           ['p2pContacts_A', K.contacts], ['p2pUserName_A', K.userName],
+           ['p2pDarkMode_A', K.darkMode]].forEach(([orig, dest]) => {
+            if (localStorage.getItem(dest) === null) {
+              const value = localStorage.getItem(orig);
+              if (value !== null) localStorage.setItem(dest, value);
+            }
+          });
+          return;
+        }
+        if (APP_INSTANCE !== 'A') return;
+        const pairs = [
+          ['p2pChatClientId', K.id],
+          ['p2pChatMessages', K.messages],
+          ['p2pContacts', K.contacts],
+          ['p2pUserName', K.userName]
+        ];
+        pairs.forEach(([orig, dest]) => {
+          if (localStorage.getItem(dest) === null) {
+            const value = localStorage.getItem(orig);
+            if (value !== null) localStorage.setItem(dest, value);
+          }
+        });
+        if (localStorage.getItem(K.darkMode) === null) {
+          const modo = localStorage.getItem('modo');
+          if (modo !== null) localStorage.setItem(K.darkMode, (modo === '1' || modo === 'dark') ? '1' : '0');
+        }
+      } catch (err) { /* migração é best-effort */ }
+    };
+
+    // Handshake: define se esta aba é a primária (localStorage) ou secundária
+    // (sessionStorage). Desempate por idade de abertura quando duas abas
+    // iniciam juntas — exatamente uma vira secundária.
+    const setupTabNamespace = () => new Promise((resolve) => {
+      let decided = false;
+      const decide = () => {
+        if (decided) return;
+        decided = true;
+        resolve();
+      };
+      if (!presenceChannel) { decide(); return; }
+      presenceChannel.onmessage = (ev) => {
+        const msg = ev && ev.data;
+        if (!msg || msg.tabToken === TAB_TOKEN) return;
+        if (msg.type === 'hello') {
+          try {
+            presenceChannel.postMessage({ type: 'iam', tabToken: TAB_TOKEN, primary: IS_PRIMARY_TAB, startedAt: TAB_STARTED_AT });
+          } catch (err) { /* noop */ }
+        } else if (msg.type === 'iam' && !decided && msg.primary) {
+          const mineLater = TAB_STARTED_AT > msg.startedAt ||
+            (TAB_STARTED_AT === msg.startedAt && TAB_TOKEN > msg.tabToken);
+          if (mineLater) {
+            IS_PRIMARY_TAB = false;
+            APP_STORAGE = window.sessionStorage;
+            console.log('App: aba secundária — usando perfil próprio (sessionStorage)');
+            decide();
+          }
+        }
+      };
+      try { presenceChannel.postMessage({ type: 'hello', tabToken: TAB_TOKEN }); } catch (err) { /* noop */ }
+      setTimeout(decide, 500); // sem resposta: esta aba é a primária
+    });
+
+    const ID_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    const ID_LENGTH = 6;
+    const MAX_MESSAGE_LEN = 4000;
+    const MAX_NAME_LEN = 40;
+    // 8 KB por mensagem: mantém cada pacote (chunk + metadados) abaixo do
+    // limite interno de chunking do PeerJS (~16,3 KB), evitando que ele
+    // divida/recole mensagens — a remontagem dele pode corromper bytes quando
+    // várias transferências grandes são intercaladas.
+    const CHUNK_SIZE = 8 * 1024;
+    const MAX_FILE_SIZE = 200 * 1024 * 1024;
+    const MAX_PERSISTED_MESSAGES = 3000;
+    const PENDING_TRANSFER_TIMEOUT_MS = 90000;
+    const MAX_TOASTS = 5;
+    // Tempo máximo tocando sem resposta antes de encerrar como não
+    // atendida (~40s). Sobrescrevível apenas para testes automatizados
+    // via window.__CHATK10_INCOMING_CALL_TIMEOUT_MS (padrão inalterado).
+    const INCOMING_CALL_TIMEOUT_MS = (() => {
+      const override = Number(window.__CHATK10_INCOMING_CALL_TIMEOUT_MS);
+      return Number.isFinite(override) && override > 0 ? override : 40000;
+    })();
+    const OUTGOING_CALL_TIMEOUT_MS = (() => {
+      const override = Number(window.__CHATK10_OUTGOING_CALL_TIMEOUT_MS);
+      return Number.isFinite(override) && override > 0 ? override : 40000;
+    })();
+
+    // Apenas servidores STUN públicos reais e funcionais.
+    // (A lista original continha ~80 domínios inexistentes, o que atrasava
+    // muito a montagem das chamadas.)
+    const ICE_SERVERS = [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:stun2.l.google.com:19302' },
+      { urls: 'stun:stun3.l.google.com:19302' },
+      { urls: 'stun:stun4.l.google.com:19302' },
+      { urls: 'stun:stun.cloudflare.com:3478' }
+    ];
+
+    const isValidPeerIdFormat = (id) =>
+      typeof id === 'string' && new RegExp('^[' + ID_ALPHABET + ']{' + ID_LENGTH + '}$').test(id);
+
+    // Geração de ID sem viés de módulo (rejeição de bytes fora do intervalo uniforme).
+    const generateId = () => {
+      const limit = Math.floor(256 / ID_ALPHABET.length) * ID_ALPHABET.length;
+      let out = '';
+      const buf = new Uint8Array(ID_LENGTH * 2);
+      while (out.length < ID_LENGTH) {
+        if (window.crypto && window.crypto.getRandomValues) {
+          window.crypto.getRandomValues(buf);
+        } else {
+          for (let i = 0; i < buf.length; i++) buf[i] = Math.floor(Math.random() * 256);
+        }
+        for (let i = 0; i < buf.length && out.length < ID_LENGTH; i++) {
+          if (buf[i] < limit) out += ID_ALPHABET[buf[i] % ID_ALPHABET.length];
+        }
+      }
+      return out;
+    };
+
+    // Identificador único de mensagem (o timestamp puro colidia quando duas
+    // mensagens eram criadas no mesmo milissegundo).
+    let __msgCounter = 0;
+    const makeMsgId = () =>
+      'm' + Date.now().toString(36) + '-' + (__msgCounter++).toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+
+    const formatTime = (date) => {
+      const d = date instanceof Date ? date : new Date(date);
+      const p = (n) => String(n).padStart(2, '0');
+      return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+    };
+
+    // Nome de arquivo vindo do peer: sem separadores de caminho nem
+    // caracteres de controle (evita confusão ao salvar e nomes disfarçados).
+    const sanitizeFileName = (name) => {
+      const clean = String(name || 'arquivo').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').trim().slice(0, 120);
+      return clean || 'arquivo';
+    };
+    const DANGEROUS_FILE_RE = /\.(exe|bat|cmd|com|scr|msi|html?|js|mjs|jar|apk|sh|ps1|vbs|svg)$/i;
+    const ACTIVE_FILE_TYPES = ['text/html', 'image/svg+xml', 'application/javascript', 'text/javascript'];
+    // Tipo MIME declarado pelo peer só é aceito em formato simples; tipos
+    // "ativos" (HTML/JS/SVG) viram octet-stream para não executarem ao abrir.
+    const safeFileType = (declared, fileName, fallback) => {
+      const type = typeof declared === 'string' && /^[\w.+-]+\/[\w.+-]+$/.test(declared) ? declared : fallback;
+      if (ACTIVE_FILE_TYPES.indexOf(type) !== -1 || DANGEROUS_FILE_RE.test(fileName || '')) {
+        return 'application/octet-stream';
+      }
+      return type;
+    };
+    // Links clicáveis sem HTML injetado: só http(s) vira <a> (React escapa o
+    // resto); javascript:/data: continuam texto puro.
+    const renderTextWithLinks = (text) => {
+      const str = String(text || '');
+      const parts = str.split(/(https?:\/\/[^\s<>"']+)/g);
+      if (parts.length === 1) return str;
+      return parts.map((part, i) => {
+        if (!/^https?:\/\//.test(part)) return part;
+        const trailing = part.match(/[).,;:!?]+$/);
+        const url = trailing ? part.slice(0, -trailing[0].length) : part;
+        const suffix = trailing ? trailing[0] : '';
+        return (
+          <React.Fragment key={i}>
+            <a href={url} target="_blank" rel="noopener noreferrer">{url}</a>{suffix}
+          </React.Fragment>
+        );
+      });
+    };
+    // Aviso de armazenamento a mostrar quando o App montar (leitura inicial
+    // acontece antes de existir o sistema de toasts).
+    let storageWarning = null;
+
+    const safeSetItem = (key, value) => {
+      const ok = appStorage.setItem(key, value);
+      if (!ok) console.warn('Não foi possível salvar no armazenamento (' + key + ').');
+      return ok;
+    };
+
+    // ---- Câmera/microfone: diagnóstico e liberação ----
+    // getUserMedia rejeita por causas bem diferentes; tratar tudo como
+    // "permissão negada" manda o usuário para a correção errada. Estes
+    // helpers traduzem o erro, garantem a parada das tracks e, numa chamada
+    // de vídeo cuja câmera falha, tentam continuar só com voz.
+    const stopMediaStream = (stream) => {
+      if (!stream || !stream.getTracks) return;
+      stream.getTracks().forEach((track) => { try { track.stop(); } catch (err) { /* já parado */ } });
+    };
+    const mediaDeviceLabel = (kind) => kind === 'voice' ? 'o microfone' : 'a câmera/microfone';
+    const mediaErrorName = (err) => (err && err.name) || '';
+    const mediaErrorReason = (err, kind) => {
+      const name = mediaErrorName(err);
+      if (!window.isSecureContext || name === 'SecurityError') return 'o navegador bloqueou o acesso neste endereço';
+      if (name === 'NotAllowedError' || name === 'PermissionDeniedError') return 'a permissão foi negada';
+      if (name === 'NotFoundError' || name === 'DevicesNotFoundError') return 'nenhum dispositivo foi encontrado';
+      if (name === 'NotReadableError' || name === 'TrackStartError') return 'o dispositivo está ocupado ou bloqueado pelo sistema';
+      if (name === 'OverconstrainedError' || name === 'ConstraintNotSatisfiedError') return 'o dispositivo não atende ao formato pedido';
+      if (name === 'AbortError') return 'o acesso foi interrompido';
+      if (name === 'NotSupportedError' || name === 'TypeError') return 'o navegador não oferece esse acesso aqui';
+      return 'o navegador recusou o acesso' + (name ? ' (' + name + ')' : '');
+    };
+    const mediaErrorMessage = (err, kind) => {
+      const name = mediaErrorName(err);
+      const label = mediaDeviceLabel(kind);
+      if (!window.isSecureContext || name === 'SecurityError') {
+        return 'Não foi possível acessar ' + label + ': este endereço não é seguro para câmera/microfone. Abra o chat pelo endereço HTTPS oficial e tente novamente.';
+      }
+      if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+        return 'Permissão negada para ' + label + '. Clique no ícone de ajustes/cadeado ao lado do endereço, permita câmera e microfone para este site, recarregue a página e tente novamente.';
+      }
+      if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+        return 'Nenhum dispositivo encontrado para ' + label + '. Conecte/ative a câmera ou o microfone, confira o dispositivo selecionado no navegador/sistema e tente novamente.';
+      }
+      if (name === 'NotReadableError' || name === 'TrackStartError') {
+        return 'Não foi possível acessar ' + label + ': o dispositivo está ocupado por outro aplicativo/aba ou bloqueado pelo sistema. Feche Zoom, Teams, Meet ou outra aba do chat e tente novamente.';
+      }
+      if (name === 'OverconstrainedError' || name === 'ConstraintNotSatisfiedError') {
+        return 'A câmera/microfone não atende ao formato pedido pelo navegador. Feche outros aplicativos que estejam usando o dispositivo, selecione outra câmera/microfone se houver e tente novamente.';
+      }
+      if (name === 'AbortError') {
+        return 'O acesso a ' + label + ' foi interrompido. Feche outros aplicativos/abas que estejam usando o dispositivo e tente novamente.';
+      }
+      if (name === 'NotSupportedError' || name === 'TypeError') {
+        return 'Este navegador não oferece acesso a ' + label + ' aqui. Abra o chat em um navegador atualizado, pelo endereço HTTPS oficial.';
+      }
+      return 'Não foi possível acessar ' + label + ': ' + mediaErrorReason(err, kind) + '. Feche outros aplicativos/abas que estejam usando o dispositivo, confira a permissão do site e tente novamente.';
+    };
+    const requireMediaTracks = (stream, kind) => {
+      const audio = stream && stream.getAudioTracks ? stream.getAudioTracks() : [];
+      const video = stream && stream.getVideoTracks ? stream.getVideoTracks() : [];
+      if (!audio.length || (kind === 'video' && !video.length)) {
+        stopMediaStream(stream);
+        const err = new Error('dispositivo de mídia ausente');
+        err.name = 'NotFoundError';
+        throw err;
+      }
+      return stream;
+    };
+    // Retorna { stream, audioOnly, videoError }. Em vídeo, a falha da câmera
+    // não derruba a conversa inteira se o microfone estiver disponível.
+    const acquireCallMedia = async (kind) => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        const err = new Error('getUserMedia indisponível');
+        err.name = window.isSecureContext ? 'NotSupportedError' : 'SecurityError';
+        throw err;
+      }
+      if (kind === 'voice') {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        return { stream: requireMediaTracks(stream, 'voice'), audioOnly: false, videoError: null };
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        return { stream: requireMediaTracks(stream, 'video'), audioOnly: false, videoError: null };
+      } catch (videoError) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+          return { stream: requireMediaTracks(stream, 'voice'), audioOnly: true, videoError };
+        } catch (audioError) {
+          audioError.videoError = videoError;
+          throw audioError;
+        }
+      }
+    };
+
+    const usePersistentId = () => {
+      const [peerId, setPeerId] = useState('');
+
+      useEffect(() => {
+        let cancelled = false;
+        const tryRead = (attempt) => {
+          const saved = appStorage.getItem(PEER_ID_STORAGE_KEY);
+          if (saved !== undefined) {
+            if (saved && isValidPeerIdFormat(saved)) {
+              if (!cancelled) setPeerId(saved);
+              return;
+            }
+            // null ou inválido: não havia ID válido salvo — gerar é seguro.
+            const newId = generateId();
+            safeSetItem(PEER_ID_STORAGE_KEY, newId);
+            if (!cancelled) setPeerId(newId);
+            return;
+          }
+          // undefined: a leitura falhou (transiente) — tenta de novo antes de
+          // desistir; nunca gera ID às cegas (poderia sobrescrever o salvo).
+          if (attempt < 4) {
+            setTimeout(() => { if (!cancelled) tryRead(attempt + 1); }, 500);
+          } else {
+            console.warn('App: não foi possível ler o ID salvo.');
+          }
+        };
+        tryRead(0);
+        return () => { cancelled = true; };
+      }, []);
+
+      return [peerId, setPeerId];
+    };
+    //
+    // FIM
+
+    // ### 3. Componente de Gravação de Voz
+    // VoiceRecorder: grava áudio do microfone e entrega o Blob pronto.
+    // Correções em relação ao original: sempre libera o stream do microfone
+    // (mesmo quando nenhum dado é capturado ou em erro), usa o mimeType real do
+    // MediaRecorder (compatibilidade com Safari/iOS), evita início duplicado,
+    // limpa tudo ao desmontar e mantém o botão clicável durante a gravação.
+    //
+    // PARTE 2: Componente para gravação de voz
+    const VoiceRecorder = ({ onRecordingComplete, disabled, selectedContact, notify }) => {
+      const [isRecording, setIsRecording] = useState(false);
+      const [starting, setStarting] = useState(false);
+      const mediaRecorderRef = useRef(null);
+      const audioChunksRef = useRef([]);
+      const streamRef = useRef(null);
+      const targetContactRef = useRef(null);
+      const unmountedRef = useRef(false);
+      const generationRef = useRef(0);
+      const stoppingRef = useRef(false);
+      const maxTimerRef = useRef(null);
+
+      const pickMimeType = () => {
+        if (typeof MediaRecorder === 'undefined') return null;
+        const candidates = [
+          'audio/webm;codecs=opus',
+          'audio/webm',
+          'audio/mp4;codecs=mp4a.40.2',
+          'audio/mp4',
+          'audio/ogg;codecs=opus'
+        ];
+        for (const m of candidates) {
+          try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (err) { /* continua */ }
+        }
+        return '';
+      };
+
+      const releaseStream = () => {
+        if (streamRef.current) {
+          streamRef.current.getTracks().forEach((track) => { try { track.stop(); } catch (err) { /* já parado */ } });
+          streamRef.current = null;
+        }
+      };
+
+      useEffect(() => {
+        return () => {
+          unmountedRef.current = true;
+          generationRef.current += 1;
+          if (maxTimerRef.current) clearTimeout(maxTimerRef.current);
+          try {
+            if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+              mediaRecorderRef.current.stop();
+            }
+          } catch (err) { /* já inativo */ }
+          releaseStream();
+        };
+      }, []);
+
+      const startRecording = async () => {
+        if (isRecording || starting || stoppingRef.current) return;
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          notify('Gravação de áudio não é suportada neste navegador.', 'error');
+          return;
+        }
+        if (typeof MediaRecorder === 'undefined') {
+          notify('Gravação de áudio não é suportada neste navegador.', 'error');
+          return;
+        }
+        setStarting(true);
+        try {
+          const acquired = await acquireCallMedia('voice');
+          const stream = acquired.stream;
+          if (unmountedRef.current) {
+            stream.getTracks().forEach((t) => { try { t.stop(); } catch (err) { /* noop */ } });
+            return;
+          }
+          streamRef.current = stream;
+          targetContactRef.current = selectedContact || null;
+          const generation = ++generationRef.current;
+          const localChunks = [];
+          audioChunksRef.current = localChunks;
+
+          const mimeType = pickMimeType();
+          const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+          mediaRecorderRef.current = recorder;
+
+          recorder.ondataavailable = (event) => {
+            if (generation === generationRef.current && event.data && event.data.size > 0) {
+              localChunks.push(event.data);
+            }
+          };
+
+          recorder.onstop = () => {
+            stoppingRef.current = false;
+            if (maxTimerRef.current) { clearTimeout(maxTimerRef.current); maxTimerRef.current = null; }
+            setIsRecording(false);
+            releaseStream();
+            // Desmontado ou substituido por outra gravacao: nao envia.
+            if (unmountedRef.current || generation !== generationRef.current) return;
+            const type = ((recorder.mimeType || mimeType || 'audio/webm').split(';')[0]) || 'audio/webm';
+            const blob = new Blob(localChunks, { type });
+            if (blob.size === 0) {
+              notify('Nenhum áudio capturado.', 'error');
+              return;
+            }
+            if (blob.size > MAX_FILE_SIZE) {
+              notify('Áudio grande demais para enviar (máx. 200 MB).', 'error');
+              return;
+            }
+            onRecordingComplete(blob, targetContactRef.current);
+          };
+
+          recorder.onerror = (event) => {
+            console.error('VoiceRecorder: erro no MediaRecorder', event);
+            generationRef.current += 1; // invalida o onstop desta gravacao
+            stoppingRef.current = false;
+            if (maxTimerRef.current) { clearTimeout(maxTimerRef.current); maxTimerRef.current = null; }
+            setIsRecording(false);
+            releaseStream();
+            notify('Erro na gravação de áudio.', 'error');
+          };
+
+          recorder.start(200);
+          setIsRecording(true);
+          // Teto de duracao: evita blob gigante que o receptor rejeitaria.
+          maxTimerRef.current = setTimeout(() => {
+            notify('Gravação encerrada no limite de 5 minutos.', 'info');
+            stopRecording();
+          }, 5 * 60 * 1000);
+        } catch (err) {
+          releaseStream();
+          notify(mediaErrorMessage(err, 'voice'), 'error', 15000);
+        } finally {
+          setStarting(false);
+        }
+      };
+
+      const stopRecording = () => {
+        const recorder = mediaRecorderRef.current;
+        if (stoppingRef.current) return;
+        if (recorder && recorder.state !== 'inactive') {
+          stoppingRef.current = true;
+          try { recorder.stop(); } catch (err) {
+            stoppingRef.current = false;
+            generationRef.current += 1;
+            releaseStream();
+            console.error('VoiceRecorder: erro ao parar gravação', err);
+            notify('Erro ao encerrar a gravação; o microfone foi liberado.', 'error');
+          }
+        }
+        setIsRecording(false);
+      };
+
+      const toggleRecording = () => {
+        if (isRecording) stopRecording();
+        else startRecording();
+      };
+
+      return (
+        <button
+          className={'voice-button' + (isRecording ? ' recording' : '')}
+          onClick={toggleRecording}
+          disabled={disabled && !isRecording}
+          title={isRecording ? 'Parar e enviar gravação' : 'Gravar áudio'}
+          aria-label="Gravar áudio"
+          data-testid="voice-button"
+        >
+          <i className={isRecording ? 'fas fa-stop' : 'fas fa-microphone button-icon'}></i>
+        </button>
+      );
+    };
+    //
+    // FIM
+
+    // ### 4. Tela de Gerenciamento de Contatos
+    // ContactsScreen: adicionar, remover e selecionar contatos.
+    // Correções: validação completa do formulário (nome obrigatório, ID com 6
+    // caracteres do alfabeto válido, sem duplicatas, sem o próprio ID),
+    // normalização (trim + maiúsculas) e chaves React estáveis (peerId).
+    //
+    // PARTE 3: Tela de gerenciamento de contatos
+    const ContactsScreen = ({ contacts, onAddContact, onRemoveContact, onBack, onSelectContact, ownId }) => {
+      const [newName, setNewName] = useState('');
+      const [newPeerId, setNewPeerId] = useState('');
+      const [nameError, setNameError] = useState('');
+      const [idError, setIdError] = useState('');
+
+      const validateForm = () => {
+        let isValid = true;
+        const name = newName.trim();
+        const id = newPeerId.trim().toUpperCase();
+
+        if (!name) {
+          setNameError('Nome é obrigatório');
+          isValid = false;
+        } else if (name.length > MAX_NAME_LEN) {
+          setNameError('Nome muito longo (máx. ' + MAX_NAME_LEN + ' caracteres)');
+          isValid = false;
+        } else {
+          setNameError('');
+        }
+
+        if (!id) {
+          setIdError('ID é obrigatório');
+          isValid = false;
+        } else if (!isValidPeerIdFormat(id)) {
+          setIdError('ID inválido: use 6 caracteres (letras e números, sem I, L, O, 0 e 1)');
+          isValid = false;
+        } else if (id === ownId) {
+          setIdError('Este é o seu próprio ID');
+          isValid = false;
+        } else if (contacts.some((c) => c.peerId === id)) {
+          setIdError('Já existe um contato com este ID');
+          isValid = false;
+        } else {
+          setIdError('');
+        }
+
+        return isValid ? { name, id } : null;
+      };
+
+      const handleAddContact = (e) => {
+        e.preventDefault();
+        const valid = validateForm();
+        if (valid) {
+          onAddContact(valid.name, valid.id);
+          setNewName('');
+          setNewPeerId('');
+          setNameError('');
+          setIdError('');
+        }
+      };
+
+      const handleRemoveContact = (peerId, e) => {
+        e.stopPropagation();
+        onRemoveContact(peerId);
+      };
+
+      return (
+        <div className="contacts-screen">
+          <button className="back-button" onClick={onBack}>← Voltar</button>
+          <h2>Lista de Contatos</h2>
+
+          <form className="contact-form" onSubmit={handleAddContact} noValidate>
+            <div className="contact-form-row">
+              <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: '140px' }}>
+                <input
+                  type="text"
+                  placeholder="Nome do contato"
+                  value={newName}
+                  maxLength={MAX_NAME_LEN + 10}
+                  onChange={(e) => setNewName(e.target.value)}
+                  style={{ borderColor: nameError ? 'red' : '#ddd' }}
+                  aria-label="Nome do contato"
+                  data-testid="contact-name-input"
+                />
+                {nameError && <span className="field-error" role="alert">{nameError}</span>}
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: '140px' }}>
+                <input
+                  type="text"
+                  placeholder="ID do contato (6 caracteres)"
+                  value={newPeerId}
+                  maxLength={10}
+                  onChange={(e) => setNewPeerId(e.target.value.toUpperCase())}
+                  style={{ borderColor: idError ? 'red' : '#ddd' }}
+                  className="id-field"
+                  aria-label="ID do contato"
+                  data-testid="contact-id-input"
+                />
+                {idError && <span className="field-error" role="alert">{idError}</span>}
+              </div>
+
+              <button type="submit" data-testid="contact-add-button">Adicionar</button>
+            </div>
+          </form>
+
+          <div className="connected-peers contacts-list">
+            {contacts.length === 0 ? (
+              <p className="empty-state">Nenhum contato adicionado ainda.</p>
+            ) : (
+              contacts.map((contact) => (
+                <div
+                  key={contact.peerId}
+                  className="peer-item"
+                  onClick={() => onSelectContact(contact.peerId)}
+                  tabIndex={0}
+                  role="button"
+                  aria-label={'Conversar com ' + contact.name}
+                  onKeyDown={(e) => {
+                    if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('button')) {
+                      e.preventDefault();
+                      onSelectContact(contact.peerId);
+                    }
+                  }}
+                  data-testid="contact-item"
+                >
+                  <span style={{ flex: 1 }}>
+                    {contact.name} — {contact.peerId}
+                  </span>
+                  <button
+                    onClick={(e) => handleRemoveContact(contact.peerId, e)}
+                    style={{ marginLeft: '10px' }}
+                    title={'Remover contato ' + contact.name}
+                    aria-label={'Remover contato ' + contact.name}
+                    data-testid="contact-remove-button"
+                  >
+                    <i className="fas fa-trash"></i>
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      );
+    };
+    //
+    // FIM
+
+    // ### 5. Gerenciador de Chat
+    // UpdatedChatManager: conversas, mensagens (texto, arquivos, áudios),
+    // painel de emojis e controles de chamada. Correções: envio com verificação
+    // de conexão aberta, IDs únicos por mensagem, exclusão pelo id (não por
+    // timestamp), painel de emoji com fechamento por clique externo e inserção
+    // na posição do cursor, Enter via onKeyDown (onKeyPress é obsoleto),
+    // estados vazios informativos e feedback por toasts.
+    //
+    // PARTE 4: Gerenciador de chat (UpdatedChatManager)
+    const EMOJIS = [...new Set([
+      "😀", "😁", "😂", "🤣", "😃", "😄", "😅", "😆", "😉", "😊",
+      "😋", "😎", "😍", "😘", "🥰", "😗", "😙", "😚", "🙂", "🤗",
+      "🤩", "🤔", "🤨", "😐", "😑", "😶", "🙄", "😏", "😣", "😥",
+      "😮", "🤐", "😴", "😪", "😵", "😤", "😭", "😡", "🤯", "🥵",
+      "👍", "👎", "👌", "✌️", "🤞", "👋", "🤚", "🖐️", "👏", "🙌",
+      "👐", "🤲", "🙏", "💪", "🦵", "🦶", "👂", "👃", "🧠", "🫀",
+      "👀", "👁️", "🧑‍🦰", "🧑‍🦱", "🧑‍🦳", "🧑‍🦲", "👶", "🧒", "👦", "👧",
+      "🧑", "👱‍♂️", "👱‍♀️", "🧔", "👨‍🦰", "👩‍🦰", "👨‍🦱", "👩‍🦱", "👨‍🦳", "👩‍🦳",
+      "👨‍🦲", "👩‍🦲", "👩", "👨", "🧓", "👴", "👵", "🙍‍♂️", "🙍‍♀️", "🙎‍♂️",
+      "🙎‍♀️", "🙅‍♂️", "🙅‍♀️", "🙆‍♂️", "🙆‍♀️", "💁‍♂️", "💁‍♀️", "🙋‍♂️", "🙋‍♀️", "🧏‍♂️",
+      "🧏‍♀️", "🙇‍♂️", "🙇‍♀️", "🤦‍♂️", "🤦‍♀️", "🤷‍♂️", "🤷‍♀️", "🧑‍⚕️", "👨‍⚕️", "👩‍⚕️",
+      "🧑‍🎓", "👨‍🎓", "👩‍🎓", "🧑‍🏫", "👨‍🏫", "👩‍🏫", "🧑‍⚖️", "👨‍⚖️", "👩‍⚖️", "🧑‍🌾",
+      "👨‍🌾", "👩‍🌾", "🧑‍🍳", "👨‍🍳", "👩‍🍳", "🧑‍🔧", "👨‍🔧", "👩‍🔧", "🧑‍🏭", "👨‍🏭",
+      "👩‍🏭", "🧑‍💼", "👨‍💼", "👩‍💼", "🧑‍🔬", "👨‍🔬", "👩‍🔬", "🧑‍💻", "👨‍💻", "👩‍💻",
+      "🧑‍🎤", "👨‍🎤", "👩‍🎤", "🧑‍🎨", "👨‍🎨", "👩‍🎨", "🧑‍✈️", "👨‍✈️", "👩‍✈️", "🧑‍🚀",
+      "👨‍🚀", "👩‍🚀", "🧑‍🚒", "👨‍🚒", "👩‍🚒", "👮‍♂️", "👮‍♀️", "🕵️‍♂️", "🕵️‍♀️", "💂‍♂️",
+      "💂‍♀️", "🥷", "👷‍♂️", "👷‍♀️", "🤴", "👸", "👳‍♂️", "👳‍♀️", "👲", "🧕",
+      "🤵", "👰", "🤰", "🤱", "👩‍🍼", "👨‍🍼", "🧑‍🍼", "🧙‍♂️", "🧙‍♀️", "🧚‍♂️",
+      "🧚‍♀️", "🧛‍♂️", "🧛‍♀️", "🧝‍♂️", "🧝‍♀️", "🧞‍♂️", "🧞‍♀️", "🧜‍♂️", "🧜‍♀️", "🐶",
+      "🐱", "🐭", "🐹", "🐰", "🦊", "🐻", "🐼", "🐨", "🐯", "🦁",
+      "🐮", "🐷", "🐽", "🐸", "🐵", "🙈", "🙉", "🙊", "🐒", "🐔",
+      "🐧", "🐦", "🐤", "🐣", "🐥", "🦆", "🦅", "🦉", "🦇", "🐺",
+      "🐗", "🐴", "🦄", "🐝", "🐛", "🦋", "🐌", "🐞", "🐜", "🦗",
+      "🕷️", "🕸️", "🦂", "🐢", "🐍", "🦎", "🦖", "🦕", "🐙", "🦑",
+      "🦐", "🦞", "🦀", "🐡", "🐠", "🐟", "🐬", "🐳", "🐋", "🦈",
+      "🐊", "🐅", "🐆", "🦒", "🐘", "🦏", "🦛", "🐪", "🐫", "🦘",
+      "🦙", "🦜", "🦚", "🦢", "🦩", "🕊️", "🐇", "🦝", "🦡", "🦦",
+      "🦥", "🦨", "🦔", "🦧", "🦣", "🦤", "🦬", "🍇", "🍈", "🍉",
+      "🍊", "🍋", "🍌", "🍍", "🥭", "🍎", "🍏", "🍐", "🍑", "🍒",
+      "🍓", "🥝", "🍅", "🥥", "🥑", "🍆", "🥔", "🥕", "🌽", "🌶️",
+      "🥒", "🥬", "🥦", "🧄", "🧅", "🍄", "🥜", "🌰", "🍞", "🥐",
+      "🥖", "🥨", "🥯", "🥞", "🧇", "🧀", "🍖", "🍗", "🥩", "🥓",
+      "🍔", "🍟", "🍕", "🌭", "🥪", "🌮", "🌯", "🥙", "🧆", "🥚",
+      "🍳", "🥘", "🍲", "🥣", "🥗", "🍿", "🧈", "🧂", "🍱", "🍘",
+      "🍙", "🍚", "🍛", "🍜", "🍝", "🍠", "🍢", "🍣", "🍤", "🍥",
+      "🥮", "🍡", "🥟", "🥠", "🥡", "🦪", "🍦", "🍧", "🍨", "🍩",
+      "🍪", "🎂", "🍰", "🧁", "🥧", "🍫", "🍬", "🍭", "🍮", "🍯",
+      "🍼", "🥛", "☕", "🍵", "🍶", "🍾", "🍷", "🍸", "🍹", "🍺",
+      "🍻", "🥂", "🥃", "🥤", "🧃", "🧉", "🧊", "🥢", "🍽️", "🍴",
+      "🥄", "🔪", "🏺", "🌍", "🌎", "🌏", "🗺️", "🗾", "🧭", "🏔️",
+      "⛰️", "🌋", "🗻", "🏕️", "🏖️", "🏜️", "🏝️", "🏞️", "🏟️", "🏛️",
+      "🏗️", "🧱", "🏘️", "🏚️", "🏠", "🏡", "🏢", "🏣", "🏤", "🏥",
+      "🏦", "🏨", "🏩", "🏪", "🏫", "🏬", "🏭", "🏯", "🏰", "💒",
+      "🗼", "🗽", "⛪", "🕌", "🛕", "🕍", "⛩️", "🕋", "⛲", "⛺",
+      "🌁", "🌃", "🏙️", "🌄", "🌅", "🌆", "🌇", "🌉", "♨️", "🎠",
+      "🎡", "🎢", "💈", "🎪", "🚂", "🚃", "🚄", "🚅", "🚆", "🚇",
+      "🚈", "🚉", "🚊", "🚝", "🚞", "🚋", "🚌", "🚍", "🚎", "🚐",
+      "🚑", "🚒", "🚓", "🚔", "🚕", "🚖", "🚗", "🚘", "🚙", "🛻",
+      "🚚", "🚛", "🚜", "🏎️", "🏍️", "🛵", "🚲", "🛴", "🛹", "🛺",
+      "🛸", "🚁", "🛩️", "✈️", "🪂", "💺", "🚤", "🛥️", "🛳️", "⛴️",
+      "⚓", "⛽", "🚨", "🚥", "🚦", "🛑", "🚧", "🗿", "🛝", "🛗",
+      "🪞", "🪟", "🪚", "🪤", "🪓"
+    ])];
+
+    const UpdatedChatManager = ({
+      connections,
+      messages,
+      setMessages,
+      userName,
+      peerId,
+      activeCalls,
+      endCall,
+      startVoiceCall,
+      toggleVideoCall,
+      remoteStreams,
+      audioRefs,
+      videoRefs,
+      handleFileChange,
+      fileInputRef,
+      handleAudioRecording,
+      newMessage,
+      setNewMessage,
+      showEmojiPanel,
+      setShowEmojiPanel,
+      getContactName,
+      selectedContact,
+      setSelectedContact,
+      connectToPeer,
+      notify,
+      pendingPeers
+    }) => {
+      const messagesEndRef = useRef(null);
+      const emojiPanelRef = useRef(null);
+      const messageInputRef = useRef(null);
+
+      const conversationPeers = useMemo(() => {
+        const list = [];
+        const seen = {};
+        connections.forEach((conn) => {
+          if (!conn.peer || seen[conn.peer]) {
+            if (seen[conn.peer] && conn.open) {
+              const entry = list.find((x) => x.peer === conn.peer);
+              if (entry) entry.open = true;
+            }
+            return;
+          }
+          seen[conn.peer] = true;
+          list.push({ peer: conn.peer, open: !!conn.open });
+        });
+        (pendingPeers || []).forEach((pid) => {
+          if (!seen[pid]) {
+            seen[pid] = true;
+            list.push({ peer: pid, open: false, pending: true });
+          }
+        });
+        // Historico: conversas com mensagens salvas continuam acessiveis
+        // apos recarregar, mesmo com o contato offline (antes so apareciam
+        // ao reconectar via Contatos).
+        const historyLatest = {};
+        (messages || []).forEach((msg) => {
+          const peer = msg.sender === 'you' ? msg.recipient : msg.sender;
+          if (!peer || peer === 'you' || seen[peer]) return;
+          const ts = typeof msg.timestamp === 'number' ? msg.timestamp : 0;
+          if (!(peer in historyLatest) || ts > historyLatest[peer]) historyLatest[peer] = ts;
+        });
+        Object.keys(historyLatest)
+          .sort((a, b) => historyLatest[b] - historyLatest[a])
+          .forEach((peer) => list.push({ peer, open: false, history: true }));
+        return list;
+      }, [connections, pendingPeers, messages]);
+
+      const targetConnected =
+        !!selectedContact && connections.some((c) => c.peer === selectedContact && c.open);
+
+      const filteredMessages = useMemo(() => {
+        if (!selectedContact) return [];
+        return messages.filter(
+          (msg) =>
+            (msg.sender === selectedContact && msg.recipient === 'you') ||
+            (msg.sender === 'you' && msg.recipient === selectedContact)
+        );
+      }, [messages, selectedContact]);
+
+      const sendDirectMessage = () => {
+        if (!userName || !userName.trim()) {
+          notify('Por favor, defina seu nome antes de enviar mensagens.', 'error');
+          return;
+        }
+        if (!newMessage.trim() || !selectedContact) return;
+        if (newMessage.length > MAX_MESSAGE_LEN) {
+          notify('Mensagem muito longa (máx. ' + MAX_MESSAGE_LEN + ' caracteres).', 'error');
+          return;
+        }
+        const conn = connections.find((c) => c.peer === selectedContact && c.open);
+        if (!conn) {
+          notify('Contato ' + getContactName(selectedContact) + ' não está conectado no momento.', 'error');
+          return;
+        }
+        try {
+          const timestamp = new Date();
+          const id = makeMsgId();
+          const timeStr = formatTime(timestamp);
+          conn.send({
+            type: 'message',
+            id,
+            text: newMessage,
+            senderName: userName,
+            direct: true,
+            time: timeStr,
+            timestamp: timestamp.getTime()
+          });
+          setMessages((prev) => [
+            ...prev,
+            {
+              id,
+              text: newMessage,
+              sender: 'you',
+              recipient: selectedContact,
+              senderName: userName,
+              time: timeStr,
+              type: 'text',
+              direct: true,
+              timestamp: timestamp.getTime()
+            }
+          ]);
+          setNewMessage('');
+        } catch (err) {
+          console.error('UpdatedChatManager: erro ao enviar mensagem direta', err);
+          notify('Erro ao enviar mensagem: ' + (err && err.message ? err.message : String(err)), 'error');
+        }
+      };
+
+      const revokeMessageUrls = (msgs) => {
+        msgs.forEach((msg) => {
+          [msg.fileData, msg.audioData].forEach((url) => {
+            if (typeof url === 'string' && url.indexOf('blob:') === 0) {
+              try { URL.revokeObjectURL(url); } catch (err) { /* ja revogada */ }
+            }
+          });
+        });
+      };
+
+      const deleteMessage = (messageId) => {
+        revokeMessageUrls(messages.filter((msg) => msg.id === messageId));
+        setMessages((prev) => prev.filter((msg) => msg.id !== messageId));
+      };
+
+      const deleteMessagesByContact = (contactPeerId) => {
+        revokeMessageUrls(messages.filter(
+          (msg) =>
+            (msg.sender === contactPeerId && msg.recipient === 'you') ||
+            (msg.sender === 'you' && msg.recipient === contactPeerId)
+        ));
+        setMessages((prev) =>
+          prev.filter(
+            (msg) =>
+              !(
+                (msg.sender === contactPeerId && msg.recipient === 'you') ||
+                (msg.sender === 'you' && msg.recipient === contactPeerId)
+              )
+          )
+        );
+      };
+
+      const insertEmoji = (emoji) => {
+        const input = messageInputRef.current;
+        if (!input) {
+          setNewMessage((prev) => (prev + emoji).slice(0, MAX_MESSAGE_LEN));
+          return;
+        }
+        const start = typeof input.selectionStart === 'number' ? input.selectionStart : input.value.length;
+        const end = typeof input.selectionEnd === 'number' ? input.selectionEnd : start;
+        const next = (input.value.slice(0, start) + emoji + input.value.slice(end)).slice(0, MAX_MESSAGE_LEN);
+        setNewMessage(next);
+        // Aplica o valor e o cursor imediatamente no DOM (o mesmo valor que o
+        // React vai comitar), para que cliques rápidos seguidos não percam a
+        // posição do cursor.
+        try {
+          const nativeSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+          nativeSetter.call(input, next);
+          const pos = Math.min(start + emoji.length, next.length);
+          input.setSelectionRange(pos, pos);
+        } catch (err) { /* input sem seleção */ }
+      };
+
+      useEffect(() => {
+        if (messagesEndRef.current) {
+          messagesEndRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }, [filteredMessages]);
+
+      useEffect(() => {
+        remoteStreams.forEach(({ peerId: streamPeerId, stream, type }) => {
+          if (type === 'voice') {
+            const audioElement = audioRefs.current[streamPeerId];
+            if (audioElement && audioElement.srcObject !== stream) {
+              audioElement.srcObject = stream;
+              audioElement.play().catch((e) => console.warn('Reprodução de áudio falhou:', e));
+            }
+          } else if (type === 'video') {
+            const videoElement = videoRefs.current[streamPeerId];
+            if (videoElement && videoElement.srcObject !== stream) {
+              videoElement.srcObject = stream;
+              videoElement.play().catch((e) => console.warn('Reprodução de vídeo falhou:', e));
+            }
+          }
+        });
+      }, [remoteStreams]);
+
+      useEffect(() => {
+        if (!showEmojiPanel) return undefined;
+        const onPointerDown = (event) => {
+          const panel = emojiPanelRef.current;
+          if (panel && !panel.contains(event.target) && !event.target.closest('.emoji-button')) {
+            setShowEmojiPanel(false);
+          }
+        };
+        const onKeyDown = (event) => {
+          if (event.key === 'Escape') setShowEmojiPanel(false);
+        };
+        document.addEventListener('mousedown', onPointerDown);
+        document.addEventListener('keydown', onKeyDown);
+        return () => {
+          document.removeEventListener('mousedown', onPointerDown);
+          document.removeEventListener('keydown', onKeyDown);
+        };
+      }, [showEmojiPanel, setShowEmojiPanel]);
+
+      const renderEmojiPanel = () => (
+        <div className="emoji-panel" ref={emojiPanelRef} data-testid="emoji-panel">
+          <div className="emoji-panel-header">
+            <span>Emojis</span>
+            <button
+              type="button"
+              className="emoji-close"
+              onClick={() => setShowEmojiPanel(false)}
+              aria-label="Fechar painel de emojis"
+            >
+              ✕
+            </button>
+          </div>
+          <div className="emoji-panel-content">
+            {EMOJIS.map((emoji, index) => (
+              <span
+                key={index}
+                className="emoji-item"
+                role="button"
+                tabIndex={0}
+                aria-label={'Inserir emoji ' + emoji}
+                onClick={() => insertEmoji(emoji)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    insertEmoji(emoji);
+                  }
+                }}
+              >
+                {emoji}
+              </span>
+            ))}
+          </div>
+          <div className="emoji-panel-footer">
+            <span className="barra-rolagem-label">Role para ver mais</span>
+          </div>
+        </div>
+      );
+
+      const renderProgress = (msg) => {
+        if (msg.failed) {
+          return <div className="transfer-error">Falha na transferência</div>;
+        }
+        if (msg.receiving || msg.sending) {
+          return (
+            <div className="progress-container">
+              <div className="progress-bar">
+                <div className="progress" style={{ width: (msg.progress || 0) + '%' }}></div>
+              </div>
+            </div>
+          );
+        }
+        return null;
+      };
+
+      return (
+        <div className="chat-manager">
+          <div className="chat-main-container">
+            <div className="conversations-list" data-testid="conversations-list">
+              <h4 style={{ padding: '10px', margin: '0', borderBottom: '1px solid #eee' }}>Conversas</h4>
+              {conversationPeers.length === 0 ? (
+                <div className="empty-state">
+                  Nenhuma conversa ativa.<br />
+                  Abra os Contatos (canto superior direito) para adicionar e conectar.
+                </div>
+              ) : (
+                conversationPeers.map((item) => {
+                  const isSelected = selectedContact === item.peer;
+                  const hasActiveVoiceCall =
+                    activeCalls.some((c) => c.peerId === item.peer && c.type === 'voice');
+                  const isSendingVideo = activeCalls.some(
+                    (c) => c.peerId === item.peer && c.type === 'video' && c.localStream
+                  );
+                  return (
+                    <div
+                      key={item.peer}
+                      className={'conversation-item' + (isSelected ? ' selected' : '')}
+                      onClick={() => setSelectedContact(item.peer)}
+                      tabIndex={0}
+                      role="button"
+                      aria-label={'Abrir conversa com ' + getContactName(item.peer)}
+                      onKeyDown={(e) => {
+                        if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('button')) {
+                          e.preventDefault();
+                          setSelectedContact(item.peer);
+                        }
+                      }}
+                      data-testid="conversation-item"
+                      data-peer={item.peer}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                        <div>
+                          <div className="conversation-name">{getContactName(item.peer)}</div>
+                          <div className="conversation-peer-id">{item.peer}</div>
+                          <div className={'conversation-status' + (item.open ? '' : ' connecting')}>
+                            {item.open ? '● online' : item.pending ? 'conectando...' : '● offline'}
+                          </div>
+                        </div>
+                        <div
+                          className="green-delete-icon"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            deleteMessagesByContact(item.peer);
+                          }}
+                          title="Apagar todas as mensagens deste contato"
+                          role="button"
+                          tabIndex={0}
+                          aria-label="Apagar todas as mensagens deste contato"
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              deleteMessagesByContact(item.peer);
+                            }
+                          }}
+                        >
+                          <i className="fas fa-trash"></i>
+                        </div>
+                      </div>
+                      <div style={{ display: 'flex', gap: '5px', marginTop: '5px' }}>
+                        {hasActiveVoiceCall ? (
+                          <button
+                            onClick={(e) => { e.stopPropagation(); endCall(item.peer, 'voice'); }}
+                            style={{ padding: '4px', background: '#ff5722', width: '30px', height: '30px', borderRadius: '50%', border: 'none', color: 'white', cursor: 'pointer' }}
+                            title="Encerrar chamada de voz"
+                            aria-label="Encerrar chamada de voz"
+                            data-testid="end-voice-button"
+                          >
+                            <i className="fas fa-phone-slash"></i>
+                          </button>
+                        ) : (
+                          <button
+                            onClick={(e) => { e.stopPropagation(); startVoiceCall(item.peer); }}
+                            style={{ padding: '4px', background: '#4CAF50', width: '30px', height: '30px', borderRadius: '50%', border: 'none', color: 'white', cursor: 'pointer' }}
+                            title="Iniciar chamada de voz"
+                            aria-label="Iniciar chamada de voz"
+                            data-testid="start-voice-button"
+                          >
+                            <i className="fas fa-phone"></i>
+                          </button>
+                        )}
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleVideoCall(item.peer);
+                          }}
+                          style={{
+                            padding: '4px',
+                            background: isSendingVideo ? '#ff5722' : '#4CAF50',
+                            width: '30px',
+                            height: '30px',
+                            borderRadius: '50%',
+                            border: 'none',
+                            color: 'white',
+                            cursor: 'pointer'
+                          }}
+                          title={isSendingVideo ? 'Desligar Câmera' : 'Ligar Câmera'}
+                          aria-label={isSendingVideo ? 'Desligar Câmera' : 'Ligar Câmera'}
+                          data-testid="toggle-video-button"
+                        >
+                          <i className={'fas ' + (isSendingVideo ? 'fa-video-slash' : 'fa-video')}></i>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+            <div className="chat-messages-container">
+              <div className="chat-header">
+                <div className="chat-header-title">
+                  {selectedContact ? getContactName(selectedContact) : 'Nenhuma conversa selecionada'}
+                </div>
+                <div className="chat-header-status">
+                  {selectedContact && (
+                    targetConnected ? (
+                      <span className="status-chip online">● online</span>
+                    ) : (
+                      <span className="status-chip offline">
+                        ● offline&nbsp;
+                        <button
+                          className="reconnect-button"
+                          onClick={() => connectToPeer(selectedContact)}
+                          data-testid="reconnect-button"
+                        >
+                          <i className="fas fa-sync-alt"></i> Reconectar
+                        </button>
+                      </span>
+                    )
+                  )}
+                </div>
+              </div>
+              <div className="chat-messages" data-testid="chat-messages">
+                {filteredMessages.length === 0 ? (
+                  <div className="empty-state">
+                    {selectedContact
+                      ? 'Nenhuma mensagem ainda. Diga oi! 👋'
+                      : 'Selecione uma conversa para começar.'}
+                  </div>
+                ) : (
+                  filteredMessages.map((msg) => (
+                    <div
+                      key={msg.id}
+                      className={'message-bubble ' + (msg.sender === 'you' ? 'sent' : 'received')}
+                      data-testid="message-bubble"
+                    >
+                      <div className="chat-user-bubble">
+                        {msg.sender === 'you' ? (userName || 'Você') : getContactName(msg.sender)}
+                      </div>
+                      {msg.type === 'text' ? (
+                        <div>{renderTextWithLinks(msg.text)}</div>
+                      ) : msg.type === 'file' ? (
+                        <div>
+                          <i className="fas fa-file"></i>{' '}
+                          {msg.fileData ? (
+                            <a
+                              href={msg.fileData}
+                              download={msg.fileName || 'arquivo'}
+                              className="file-link"
+                            >
+                              {msg.fileName || 'arquivo'}
+                            </a>
+                          ) : (
+                            <span>
+                              {msg.fileName || 'arquivo'}
+                              {msg.expired ? <span className="file-note"> — arquivo disponível apenas na sessão em que foi enviado</span> : null}
+                            </span>
+                          )}
+                          {msg.fileName && DANGEROUS_FILE_RE.test(msg.fileName) ? (
+                            <span className="file-note"> ⚠️ extensão potencialmente perigosa — só abra se confiar no remetente</span>
+                          ) : null}
+                          {renderProgress(msg)}
+                        </div>
+                      ) : msg.type === 'audio' ? (
+                        <div>
+                          {msg.audioData ? (
+                            <audio controls src={msg.audioData} className="audio-player" data-testid="audio-player"></audio>
+                          ) : (
+                            <span>
+                              🔊 Áudio
+                              {msg.expired ? <span className="file-note"> — indisponível após recarregar</span> : null}
+                            </span>
+                          )}
+                          {renderProgress(msg)}
+                        </div>
+                      ) : null}
+                      <div className="message-timestamp">{msg.time}</div>
+                      <div
+                        className="green-delete-icon"
+                        onClick={() => deleteMessage(msg.id)}
+                        title="Remover mensagem"
+                        role="button"
+                        tabIndex={0}
+                        aria-label="Remover mensagem"
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            deleteMessage(msg.id);
+                          }
+                        }}
+                      >
+                        <i className="fas fa-trash"></i>
+                      </div>
+                    </div>
+                  ))
+                )}
+                <div ref={messagesEndRef}></div>
+              </div>
+              <div className="chat-input-container">
+                <VoiceRecorder
+                  onRecordingComplete={handleAudioRecording}
+                  disabled={!selectedContact || !targetConnected}
+                  selectedContact={selectedContact}
+                  notify={notify}
+                />
+                <button
+                  className="attach-button"
+                  onClick={() => fileInputRef.current && fileInputRef.current.click()}
+                  disabled={!selectedContact || !targetConnected}
+                  title="Enviar arquivo"
+                  aria-label="Enviar arquivo"
+                  data-testid="attach-button"
+                >
+                  <i className="fas fa-paperclip"></i>
+                </button>
+                <div className="message-input-container">
+                  <button
+                    type="button"
+                    className="emoji-button"
+                    onClick={() => setShowEmojiPanel(!showEmojiPanel)}
+                    title="Emojis"
+                    aria-label="Abrir painel de emojis"
+                    data-testid="emoji-button"
+                  >
+                    😊
+                  </button>
+                  <input
+                    type="text"
+                    ref={messageInputRef}
+                    value={newMessage}
+                    maxLength={MAX_MESSAGE_LEN}
+                    onChange={(e) => setNewMessage(e.target.value)}
+                    placeholder={
+                      selectedContact
+                        ? 'Mensagem para ' + getContactName(selectedContact) + '...'
+                        : 'Selecione um contato...'
+                    }
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && selectedContact && targetConnected) {
+                        e.preventDefault();
+                        sendDirectMessage();
+                      }
+                    }}
+                    className="message-input"
+                    disabled={!selectedContact}
+                    aria-label="Mensagem"
+                    data-testid="message-input"
+                  />
+                  {showEmojiPanel && renderEmojiPanel()}
+                </div>
+                <button
+                  className="send-button"
+                  onClick={sendDirectMessage}
+                  disabled={!newMessage.trim() || !selectedContact || !targetConnected}
+                  title="Enviar mensagem"
+                  aria-label="Enviar mensagem"
+                  data-testid="send-button"
+                >
+                  <i className="fas fa-paper-plane"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    };
+    //
+    // FIM
+
+    // ### 6. Componente Principal App
+    // Integra todos os componentes e gerencia o PeerJS, mensagens, contatos,
+    // arquivos, áudios e chamadas.
+    //
+    // Correções principais em relação ao original:
+    // - Referências (refs) espelhando estado para os handlers de eventos do
+    //   PeerJS: antes, closures obsoletos faziam o endCall nunca fechar as
+    //   MediaConnections quando o parceário caía (vazamento de chamadas).
+    // - ID indisponível regenera o ID no próprio lugar (antes: reload em loop).
+    // - Erros do Peer viram toasts + tentativa de reconexão; antes, qualquer
+    //   erro transiente derrubava o app inteiro numa tela de erro.
+    // - Transferências em pedaços com controle de fluxo (bufferedAmount) e via
+    //   setTimeout (rAF congelava em abas em segundo plano), com cancelamento
+    //   e limpeza de transferências órfãs.
+    // - Persistência saneada: URLs blob: e estados de progresso não são mais
+    //   salvos no localStorage (antes, recarregar a página deixava links
+    //   quebrados e barras de progresso travadas).
+    // - Mensagens identificadas por id único (o timestamp puro colidia).
+    // - peer-unavailable limpa o estado do contato que caiu (antes deixava a
+    //   chamada "pendurada" na interface).
+    // - Servidores STUN reais (a lista original tinha ~80 domínios inexistentes).
+    //
+    // PARTE 5: Componente Principal App
+    const App = () => {
+      // Se a leitura inicial do armazenamento falhar (transiente), TODA a
+      // persistência desta sessão é bloqueada — um estado default vazio nunca
+      // pode sobrescrever dados reais que apenas não conseguimos ler.
+      const storageOkRef = useRef(true);
+      const [peerId, setPeerId] = usePersistentId();
+      const [serverStatus, setServerStatus] = useState('connecting');
+      const [userName, setUserName] = useState(() => {
+        const saved = appStorage.getItem(K.userName);
+        if (saved === undefined) { storageOkRef.current = false; return ''; }
+        return saved || '';
+      });
+      const [editingName, setEditingName] = useState(() => {
+        const saved = appStorage.getItem(K.userName);
+        if (saved === undefined) { return false; }
+        return !saved;
+      });
+      const [connections, setConnections] = useState([]);
+      const [messages, setMessages] = useState(() => {
+        try {
+          const saved = appStorage.getItem(MESSAGES_STORAGE_KEY);
+          if (saved === undefined) { storageOkRef.current = false; return []; }
+          const parsed = saved ? JSON.parse(saved) : [];
+          if (!Array.isArray(parsed)) return [];
+          // Schema estrito na leitura: registro antigo/corrompido/adulterado
+          // nao pode derrubar o render nem virar href perigoso (so blob:).
+          const seenIds = new Set();
+          const clean = [];
+          parsed.forEach((msg, index) => {
+            if (!msg || typeof msg !== 'object' || Array.isArray(msg)) return;
+            if (msg.type !== 'text' && msg.type !== 'file' && msg.type !== 'audio') return;
+            if (typeof msg.sender !== 'string' || !msg.sender || msg.sender.length > 64) return;
+            if (typeof msg.recipient !== 'string' || !msg.recipient || msg.recipient.length > 64) return;
+            let id = typeof msg.id === 'string' && msg.id ? msg.id.slice(0, 160) : 'm-old-' + index;
+            if (seenIds.has(id)) return;
+            seenIds.add(id);
+            const ts = typeof msg.timestamp === 'number' && Number.isFinite(msg.timestamp) &&
+              msg.timestamp > 0 && msg.timestamp < Date.now() + 86400000
+              ? msg.timestamp : Date.now() + index;
+            const entry = {
+              id,
+              type: msg.type,
+              sender: msg.sender,
+              recipient: msg.recipient,
+              senderName: typeof msg.senderName === 'string' ? msg.senderName.slice(0, 60) : '',
+              timestamp: ts,
+              time: typeof msg.time === 'string' && /^\d{1,2}:\d{2}(:\d{2})?$/.test(msg.time)
+                ? msg.time : formatTime(new Date(ts)),
+              direct: true
+            };
+            if (msg.type === 'text') {
+              if (typeof msg.text !== 'string' || !msg.text) return;
+              entry.text = msg.text.slice(0, MAX_MESSAGE_LEN);
+            } else if (msg.type === 'file') {
+              entry.fileName = sanitizeFileName(msg.fileName);
+              if (typeof msg.fileId === 'string') entry.fileId = msg.fileId.slice(0, 160);
+              if (typeof msg.fileData === 'string' && msg.fileData.indexOf('blob:') === 0) {
+                entry.fileData = msg.fileData;
+              } else {
+                entry.expired = true;
+              }
+            } else {
+              if (typeof msg.audioId === 'string') entry.audioId = msg.audioId.slice(0, 160);
+              if (typeof msg.audioData === 'string' && msg.audioData.indexOf('blob:') === 0) {
+                entry.audioData = msg.audioData;
+              } else {
+                entry.expired = true;
+              }
+            }
+            if (msg.failed === true) entry.failed = true;
+            clean.push(entry);
+          });
+          return clean;
+        } catch (err) {
+          console.error('Erro ao ler mensagens salvas:', err);
+          try {
+            const raw = appStorage.getItem(MESSAGES_STORAGE_KEY);
+            if (typeof raw === 'string' && raw) {
+              appStorage.setItem(MESSAGES_STORAGE_KEY + '_backup_corrompido', raw.slice(0, 200000));
+            }
+          } catch (e) { /* backup best-effort */ }
+          storageWarning = 'O histórico salvo estava corrompido e foi isolado (backup guardado). As conversas começam vazias nesta sessão.';
+          appStorage.removeItem(MESSAGES_STORAGE_KEY);
+          return [];
+        }
+      });
+      const [newMessage, setNewMessage] = useState('');
+      const [showContacts, setShowContacts] = useState(false);
+      const [contacts, setContacts] = useState(() => {
+        try {
+          const saved = appStorage.getItem(K.contacts);
+          if (saved === undefined) { storageOkRef.current = false; return []; }
+          const parsed = saved ? JSON.parse(saved) : [];
+          if (!Array.isArray(parsed)) return [];
+          const seenContacts = new Set();
+          return parsed.filter((c) => {
+            if (!c || typeof c !== 'object' || typeof c.name !== 'string' || !c.name.trim()) return false;
+            if (!isValidPeerIdFormat(c.peerId) || seenContacts.has(c.peerId)) return false;
+            seenContacts.add(c.peerId);
+            c.name = c.name.slice(0, MAX_NAME_LEN);
+            return true;
+          });
+        } catch (err) {
+          storageWarning = storageWarning || 'A lista de contatos salva estava corrompida e foi isolada.';
+          return [];
+        }
+      });
+      const [activeCalls, setActiveCalls] = useState([]);
+      const [incomingCall, setIncomingCall] = useState(null);
+      const [remoteStreams, setRemoteStreams] = useState([]);
+      const [isLocalVideoVisible, setIsLocalVideoVisible] = useState(false);
+      const [showEmojiPanel, setShowEmojiPanel] = useState(false);
+      const [selectedContact, setSelectedContact] = useState(null);
+      const [isPeerInitialized, setIsPeerInitialized] = useState(false);
+      const [peerEpoch, setPeerEpoch] = useState(0);
+      const [pendingPeers, setPendingPeers] = useState([]);
+      const [darkMode, setDarkMode] = useState(() => {
+        const value = appStorage.getItem(K.darkMode);
+        if (value === undefined) { storageOkRef.current = false; return false; }
+        return value === '1';
+      });
+      const [toasts, setToasts] = useState([]);
+
+      const peerRef = useRef(null);
+      const connectionsRef = useRef([]);
+      const contactsRef = useRef([]);
+      const activeCallsRef = useRef([]);
+      const incomingCallRef = useRef(null);
+      const incomingCallTimeoutRef = useRef(null);
+      const userNameRef = useRef(userName);
+      const peerIdRef = useRef('');
+      const fileInputRef = useRef(null);
+      const pendingFiles = useRef({});
+      const pendingTransferBytesRef = useRef(0);
+      const pendingConnectionsRef = useRef(new Map());
+      const audioRefs = useRef({});
+      const videoRefs = useRef({});
+      const localVideoRef = useRef(null);
+      const localStreamsRef = useRef(new Map());
+      const idRetriesRef = useRef(0);
+      const toastSeqRef = useRef(0);
+      const pendingTimersRef = useRef({});
+      const connHealthRef = useRef(new Map()); // heartbeat por conexão
+      const reconnectAttemptsRef = useRef(0);
+      const reconnectTimerRef = useRef(null);
+      const peerEpochRef = useRef(0);
+      const outgoingCallGuardRef = useRef(new Set());
+      const ringingTimersRef = useRef(new Map());
+      const incomingRateRef = useRef(new Map());
+      const serverPeersRef = useRef(new Set());
+      const quotaWarnedRef = useRef(false);
+
+      // Conexões pendentes: feedback na lista de conversas + timeout com aviso.
+      const markPending = (pid) => {
+        setPendingPeers((prev) => (prev.some((p) => p === pid) ? prev : [...prev, pid]));
+        clearTimeout(pendingTimersRef.current[pid]);
+        pendingTimersRef.current[pid] = setTimeout(() => {
+          setPendingPeers((prev) => prev.filter((p) => p !== pid));
+          const pendingConn = pendingConnectionsRef.current.get(pid);
+          if (pendingConn && !pendingConn.open) {
+            pendingConnectionsRef.current.delete(pid);
+            try { pendingConn.close(); } catch (err) { /* já encerrada */ }
+          }
+          if (!connectionsRef.current.some((c) => c.peer === pid && c.open)) {
+            notify('Não foi possível conectar com ' + getContactName(pid) + '. Verifique se o contato está online e tente reconectar.', 'error');
+          }
+        }, 20000);
+      };
+      const clearPending = (pid) => {
+        setPendingPeers((prev) => prev.filter((p) => p !== pid));
+        clearTimeout(pendingTimersRef.current[pid]);
+        delete pendingTimersRef.current[pid];
+      };
+
+      useEffect(() => { connectionsRef.current = connections; }, [connections]);
+      useEffect(() => { contactsRef.current = contacts; }, [contacts]);
+      useEffect(() => { activeCallsRef.current = activeCalls; }, [activeCalls]);
+      useEffect(() => { userNameRef.current = userName; }, [userName]);
+      useEffect(() => { peerIdRef.current = peerId; }, [peerId]);
+
+      useEffect(() => {
+        document.body.classList.toggle('dark-mode', darkMode);
+        if (!storageOkRef.current) return; // leitura inicial falhou: não sobrescrever
+        safeSetItem(K.darkMode, darkMode ? '1' : '0');
+      }, [darkMode]);
+
+      // Aviso único quando a leitura inicial do armazenamento falhou.
+      useEffect(() => {
+        if (!storageOkRef.current) {
+          console.warn('App: leitura do armazenamento falhou — persistência desativada nesta sessão.');
+          notify('Não foi possível ler os dados salvos neste navegador. Para não sobrescrever nada, esta sessão não salvará alterações.', 'error');
+        }
+        if (storageWarning) {
+          notify(storageWarning, 'error');
+          storageWarning = null;
+        }
+      }, []);
+
+      const notify = (text, kind, durationMs) => {
+        const id = 't' + (++toastSeqRef.current);
+        const message = String(text || '');
+        setToasts((prev) => [...prev.slice(-(MAX_TOASTS - 1)), { id, text: message, kind: kind || 'info' }]);
+        // Instruções longas (ex.: câmera/microfone) ficam tempo suficiente
+        // para ler; o botão × fecha antes, se a pessoa quiser.
+        const duration = durationMs || (kind === 'error' ? (message.length > 110 ? 15000 : 8000) : 5000);
+        setTimeout(() => {
+          setToasts((prev) => prev.filter((t) => t.id !== id));
+        }, duration);
+      };
+      const dismissToast = (id) => setToasts((prev) => prev.filter((t) => t.id !== id));
+
+      const getContactName = (pId) => {
+        const contact = contactsRef.current.find((c) => c.peerId === pId);
+        return (contact && contact.name) || pId;
+      };
+
+      const stopAndRemoveLocalStream = (streamKey) => {
+        const stream = localStreamsRef.current.get(streamKey);
+        if (stream) {
+          stream.getTracks().forEach((track) => { try { track.stop(); } catch (err) { /* noop */ } });
+          localStreamsRef.current.delete(streamKey);
+          console.log('App: stream local encerrada (' + streamKey + ')');
+        }
+        refreshLocalVideo();
+      };
+
+      const refreshLocalVideo = () => {
+        let liveStream = null;
+        localStreamsRef.current.forEach((stream) => {
+          if (!liveStream && stream.getVideoTracks().some((t) => t.readyState === 'live')) {
+            liveStream = stream;
+          }
+        });
+        if (liveStream) {
+          setIsLocalVideoVisible(true);
+          if (localVideoRef.current && localVideoRef.current.srcObject !== liveStream) {
+            localVideoRef.current.srcObject = liveStream;
+          }
+        } else {
+          setIsLocalVideoVisible(false);
+          if (localVideoRef.current) localVideoRef.current.srcObject = null;
+        }
+      };
+
+      // Vídeo local: atribui o srcObject assim que o elemento monta
+      // (no primeiro toggle o <video> ainda não existia quando o stream foi
+      // obtido, então a tela local ficava preta).
+      useEffect(() => {
+        if (!isLocalVideoVisible) return;
+        const liveStream = Array.from(localStreamsRef.current.values()).find(
+          (s) => s.getVideoTracks().some((t) => t.readyState === 'live')
+        );
+        if (localVideoRef.current && liveStream && localVideoRef.current.srcObject !== liveStream) {
+          localVideoRef.current.srcObject = liveStream;
+        }
+      }, [isLocalVideoVisible]);
+
+      // ---- Transferências (arquivos e áudios) ----
+      const coerceChunk = (raw) => {
+        if (raw instanceof ArrayBuffer) return new Uint8Array(raw);
+        if (raw && ArrayBuffer.isView(raw)) {
+          return new Uint8Array(raw.buffer, raw.byteOffset, raw.byteLength);
+        }
+        if (Array.isArray(raw)) return new Uint8Array(raw);
+        if (raw && typeof raw === 'object') return new Uint8Array(Object.values(raw));
+        return null;
+      };
+
+      const markTransferFailed = (transferId, reason) => {
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.fileId === transferId || m.audioId === transferId
+              ? { ...m, sending: false, receiving: false, failed: true }
+              : m
+          )
+        );
+        if (reason) notify(String(reason), 'error');
+      };
+
+      const finalizeTransfer = (transferId) => {
+        const pending = pendingFiles.current[transferId];
+        if (!pending) return;
+        // Só finaliza quando os intervalos recebidos cobrem exatamente o
+        // arquivo (chunk repetido/sobreposto nao conta duas vezes).
+        let cursor = 0;
+        const ranges = (pending.ranges || []).slice().sort((a, b) => a.start - b.start);
+        for (const range of ranges) {
+          if (range.start !== cursor) return;
+          cursor = range.end;
+        }
+        if (cursor !== pending.totalSize) return;
+        delete pendingFiles.current[transferId];
+        pendingTransferBytesRef.current = Math.max(0, pendingTransferBytesRef.current - pending.totalSize);
+        const blob = new Blob(pending.chunks ? [pending.chunks] : [], { type: pending.fileType || 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === pending.messageId
+              ? { ...m, [pending.isFile ? 'fileData' : 'audioData']: url, receiving: false, progress: 100 }
+              : m
+          )
+        );
+      };
+
+      const dropPendingTransfer = (transferId) => {
+        const pending = pendingFiles.current[transferId];
+        if (!pending) return false;
+        delete pendingFiles.current[transferId];
+        pendingTransferBytesRef.current = Math.max(0, pendingTransferBytesRef.current - pending.totalSize);
+        return true;
+      };
+
+      const sweepPendingTransfers = () => {
+        const now = Date.now();
+        Object.keys(pendingFiles.current).forEach((transferId) => {
+          const pending = pendingFiles.current[transferId];
+          if (now - pending.lastActivity > PENDING_TRANSFER_TIMEOUT_MS) {
+            console.warn('App: transferência órfã descartada:', transferId);
+            dropPendingTransfer(transferId);
+            markTransferFailed(transferId, 'Transferência interrompida (tempo esgotado).');
+          }
+        });
+      };
+
+      useEffect(() => {
+        const interval = setInterval(sweepPendingTransfers, 30000);
+        return () => clearInterval(interval);
+      }, []);
+
+      // Heartbeat de conexões: ping/pong periódico que detecta canais zumbis
+      // (o transporte ICE pode morrer sem disparar o evento de fechamento — os
+      // envios seguintes somem no vazio sem erro). Sem resposta por 30s, a
+      // conexão é encerrada e o usuário é avisado.
+      useEffect(() => {
+        const iv = setInterval(() => {
+          const now = Date.now();
+          connectionsRef.current.forEach((conn) => {
+            if (!conn || !conn.open) return;
+            let health = connHealthRef.current.get(conn);
+            if (!health) {
+              health = { lastPong: now };
+              connHealthRef.current.set(conn, health);
+            }
+            if (typeof document !== 'undefined' && document.hidden) {
+              // Aba oculta: timers sao estrangulados; nao encerra canal bom.
+              health.lastPong = now;
+              return;
+            }
+            if (now - health.lastPong > 45000) {
+              console.warn('App: conexão sem resposta (heartbeat) — encerrando', conn.peer);
+              try { conn.close(); } catch (err) { /* já fechada */ }
+              removeConnection(conn);
+              notify('Conexão com ' + getContactName(conn.peer) + ' perdida (sem resposta).', 'error');
+              return;
+            }
+            try { conn.send({ type: 'ping' }); } catch (err) { /* canal morto */ }
+          });
+        }, 12000);
+        return () => clearInterval(iv);
+      }, []);
+
+      const handleIncomingData = (data, fromPeer) => {
+        if (!data || typeof data !== 'object' || Array.isArray(data)) return;
+        if (data.type === 'server-info') {
+          if (!serverPeersRef.current.has(fromPeer)) {
+            serverPeersRef.current.add(fromPeer);
+            notify('Conectado ao servidor K10 (' + fromPeer + '): mensagens desta conversa são redistribuídas para o grupo.', 'info');
+          }
+          return;
+        }
+        // Rate-limit por peer (texto e inicio de transferencia): flood nao
+        // pode travar a aba nem expulsar o historico legitimo.
+        if (data.type === 'message' || data.type === 'file-start' || data.type === 'audio-start') {
+          const nowMs = Date.now();
+          let bucket = incomingRateRef.current.get(fromPeer);
+          if (!bucket || nowMs - bucket.windowStart > 10000) {
+            bucket = { windowStart: nowMs, count: 0, warned: false };
+            incomingRateRef.current.set(fromPeer, bucket);
+          }
+          bucket.count += 1;
+          if (bucket.count > 120) {
+            if (!bucket.warned) {
+              bucket.warned = true;
+              notify('Muitas mensagens de ' + getContactName(fromPeer) + ' em pouco tempo; o excedente foi ignorado.', 'error');
+            }
+            return;
+          }
+        }
+        const nowTs = Date.now();
+        const ts = typeof data.timestamp === 'number' && Number.isFinite(data.timestamp) &&
+          data.timestamp > 946684800000 && data.timestamp < nowTs + 86400000
+          ? data.timestamp : nowTs;
+        const messageTime = typeof data.time === 'string' && /^\d{1,2}:\d{2}(:\d{2})?$/.test(data.time)
+          ? data.time : formatTime(new Date(ts));
+        const id = typeof data.id === 'string' && data.id && data.id.length <= 160 ? data.id : makeMsgId();
+        const base = {
+          id,
+          sender: fromPeer,
+          senderName:
+            typeof data.senderName === 'string' && data.senderName
+              ? data.senderName.slice(0, MAX_NAME_LEN + 20)
+              : getContactName(fromPeer),
+          time: messageTime,
+          direct: true,
+          timestamp: ts,
+          recipient: 'you'
+        };
+        let messageToAdd = null;
+
+        if (data.type === 'message') {
+          if (typeof data.text !== 'string' || !data.text) return;
+          messageToAdd = { ...base, text: data.text.slice(0, MAX_MESSAGE_LEN), type: 'text' };
+        } else if (data.type === 'file-start' || data.type === 'audio-start') {
+          const isFile = data.type === 'file-start';
+          const sizeKey = isFile ? 'fileSize' : 'audioSize';
+          const idKey = isFile ? 'fileId' : 'audioId';
+          const transferId = String(data[idKey] || '');
+          const size = Number(data[sizeKey]);
+          if (!transferId || transferId.length > 160 || !Number.isFinite(size) || !Number.isSafeInteger(size) || size < 0 || size > MAX_FILE_SIZE) {
+            notify('Transferência inválida recebida (tamanho ou identificador).', 'error');
+            return;
+          }
+          sweepPendingTransfers();
+          const activeTransferCount = Object.keys(pendingFiles.current).length;
+          const MAX_ACTIVE_TRANSFERS = 3;
+          const MAX_PENDING_TRANSFER_BYTES = 220 * 1024 * 1024;
+          if (pendingFiles.current[transferId] || activeTransferCount >= MAX_ACTIVE_TRANSFERS || pendingTransferBytesRef.current + size > MAX_PENDING_TRANSFER_BYTES) {
+            notify('Limite de transferências simultâneas ou de memória atingido. Tente novamente depois.', 'error');
+            return;
+          }
+          const cleanName = isFile ? sanitizeFileName(data.fileName) : 'Mensagem de voz';
+          if (isFile && DANGEROUS_FILE_RE.test(cleanName)) {
+            notify('Arquivo recebido com extensão potencialmente perigosa: ' + cleanName, 'error');
+          }
+          pendingTransferBytesRef.current += size;
+          pendingFiles.current[transferId] = {
+            fileName: cleanName,
+            fileType: isFile
+              ? safeFileType(data.fileType, cleanName, 'application/octet-stream')
+              : (typeof data.fileType === 'string' && /^audio\/[\w.+-]+$/.test(data.fileType) ? data.fileType : 'audio/webm'),
+            chunks: size > 0 ? new Uint8Array(size) : null,
+            receivedBytes: 0,
+            ranges: [],
+            ownerPeer: fromPeer,
+            totalSize: size,
+            lastActivity: Date.now(),
+            lastProgress: 0,
+            messageId: id,
+            isFile
+          };
+          messageToAdd = isFile
+            ? { ...base, fileId: transferId, fileName: cleanName, type: 'file', receiving: true, progress: 0 }
+            : { ...base, audioId: transferId, type: 'audio', receiving: true, progress: 0 };
+          if (size === 0) {
+            setTimeout(() => finalizeTransfer(transferId), 0);
+          }
+        } else if (data.type === 'file-chunk' || data.type === 'audio-chunk') {
+          const isFile = data.type === 'file-chunk';
+          const idKey = isFile ? 'fileId' : 'audioId';
+          const transferId = String(data[idKey] || '');
+          const pending = pendingFiles.current[transferId];
+          if (!pending || pending.ownerPeer !== fromPeer || pending.isFile !== isFile) return;
+          const chunk = coerceChunk(data.chunk);
+          const offset = Number(data.offset);
+          if (
+            !chunk || chunk.length === 0 || chunk.length > CHUNK_SIZE ||
+            !Number.isInteger(offset) || offset < 0 ||
+            offset + chunk.length > pending.totalSize ||
+            pending.ranges.some((r) => offset < r.end && offset + chunk.length > r.start)
+          ) {
+            dropPendingTransfer(transferId);
+            markTransferFailed(transferId, 'Dados recebidos corrompidos na transferência.');
+            return;
+          }
+          pending.chunks.set(chunk, offset);
+          pending.ranges.push({ start: offset, end: offset + chunk.length });
+          pending.receivedBytes += chunk.length;
+          pending.lastActivity = Date.now();
+          const progress = pending.totalSize > 0
+            ? Math.min(100, Math.floor((pending.receivedBytes / pending.totalSize) * 100))
+            : 100;
+          if (progress !== pending.lastProgress) {
+            pending.lastProgress = progress;
+            setMessages((prev) => prev.map((m) => (m.id === pending.messageId ? { ...m, progress } : m)));
+          }
+          if (pending.receivedBytes === pending.totalSize) finalizeTransfer(transferId);
+          return;
+        } else if (data.type === 'transfer-cancel') {
+          const transferId = String(data.id || '');
+          if (pendingFiles.current[transferId] && pendingFiles.current[transferId].ownerPeer === fromPeer) {
+            dropPendingTransfer(transferId);
+            markTransferFailed(transferId, 'O remetente cancelou a transferência.');
+          }
+          return;
+        }
+
+        if (messageToAdd) {
+          setMessages((prev) =>
+            prev.some((m) => m.id === messageToAdd.id) ? prev : [...prev, messageToAdd]
+          );
+        }
+      };
+
+      // Fila de envio por conexão: serializa as transferências para nunca
+      // intercalar loops de chunks (a intercalação de mensagens grandes
+      // corrompia arquivos de forma intermitente no transporte).
+      const sendQueuesRef = useRef(new Map());
+      const queueSend = (conn, task) => {
+        const prev = sendQueuesRef.current.get(conn) || Promise.resolve();
+        const run = prev.then(() => task());
+        const tracked = run.catch(() => {});
+        sendQueuesRef.current.set(conn, tracked);
+        tracked.then(() => {
+          if (sendQueuesRef.current.get(conn) === tracked) {
+            sendQueuesRef.current.delete(conn);
+          }
+        });
+        return run;
+      };
+
+      const sendChunkedData = (conn, idKey, blob, typePrefix, metaData) => {
+        const isFile = typePrefix === 'file';
+        const transferId = peerIdRef.current + '_' + typePrefix + '_' + Date.now().toString(36) + '_' + (__msgCounter++);
+        const timestamp = Date.now();
+        const formattedTime = formatTime(new Date(timestamp));
+        const messageId = makeMsgId();
+        const localUrl = URL.createObjectURL(blob);
+        const total = blob.size;
+
+        setMessages((prev) => [
+          ...prev,
+          {
+            ...metaData,
+            id: messageId,
+            [idKey]: transferId,
+            sender: 'you',
+            recipient: conn.peer,
+            senderName: userNameRef.current,
+            time: formattedTime,
+            type: isFile ? 'file' : 'audio',
+            sending: true,
+            progress: 0,
+            direct: true,
+            timestamp,
+            [isFile ? 'fileData' : 'audioData']: localUrl
+          }
+        ]);
+
+        const failTransfer = (reason) => {
+          markTransferFailed(transferId, reason);
+          try { conn.send({ type: 'transfer-cancel', id: transferId, reason }); } catch (err) { /* conexão morta */ }
+        };
+
+        queueSend(conn, async () => {
+          if (!conn || !conn.open) {
+            failTransfer('Conexão perdida com ' + getContactName(conn.peer) + ' durante o envio.');
+            return;
+          }
+          try {
+            conn.send({
+              type: typePrefix + '-start',
+              [idKey]: transferId,
+              [isFile ? 'fileSize' : 'audioSize']: total,
+              fileType: blob.type || (isFile ? 'application/octet-stream' : 'audio/webm'),
+              ...(isFile ? { fileName: metaData.fileName } : {}),
+              senderName: userNameRef.current,
+              time: formattedTime,
+              direct: true,
+              timestamp,
+              id: messageId
+            });
+          } catch (err) {
+            console.error('App: erro ao iniciar envio para', conn.peer, err);
+            failTransfer('Erro ao iniciar envio: ' + (err && err.message ? err.message : String(err)));
+            return;
+          }
+
+          if (total === 0) {
+            setMessages((prev) => prev.map((m) => (m.id === messageId ? { ...m, sending: false, progress: 100 } : m)));
+            return;
+          }
+
+          try {
+            let offset = 0;
+            let sinceYield = 0;
+            let lastProgress = 0;
+            let backpressureSince = 0;
+            while (offset < total) {
+              if (!conn || !conn.open) {
+                failTransfer('Conexão perdida com ' + getContactName(conn.peer) + ' durante o envio.');
+                return;
+              }
+              const dc = conn.dataChannel;
+              if (dc && dc.bufferedAmount > 8 * CHUNK_SIZE) {
+                if (!backpressureSince) backpressureSince = Date.now();
+                if (Date.now() - backpressureSince > 30000) {
+                  failTransfer('Envio travado (canal sem escoar por 30s). Tente novamente.');
+                  return;
+                }
+                await new Promise((res) => setTimeout(res, 30)); // contrapressão
+                continue;
+              }
+              backpressureSince = 0;
+              const end = Math.min(offset + CHUNK_SIZE, total);
+              // Le em fatias: nao copia o arquivo inteiro para a memoria.
+              const chunkBuffer = await blob.slice(offset, end).arrayBuffer();
+              conn.send({ type: typePrefix + '-chunk', [idKey]: transferId, chunk: chunkBuffer, offset, direct: true });
+              offset = end;
+              sinceYield++;
+              const progress = total > 0 ? Math.min(100, Math.floor((offset / total) * 100)) : 100;
+              if (progress !== lastProgress) {
+                lastProgress = progress;
+                setMessages((prev) => prev.map((m) => (m.id === messageId ? { ...m, progress } : m)));
+              }
+              // Cede o event loop periodicamente (não em cada chunk: setTimeout
+              // é limitado a ~1 s em abas em segundo plano).
+              if (sinceYield >= 32) {
+                sinceYield = 0;
+                await new Promise((res) => setTimeout(res, 0));
+              }
+            }
+            console.log('App: envio concluído (' + typePrefix + ') ' + transferId);
+            setMessages((prev) => prev.map((m) => (m.id === messageId ? { ...m, sending: false, progress: 100 } : m)));
+          } catch (err) {
+            console.error('App: erro ao enviar parte para', conn.peer, err);
+            failTransfer('Erro ao enviar parte: ' + (err && err.message ? err.message : String(err)));
+          }
+        });
+      };
+
+      // ---- Chamadas ----
+      const clearRingingTimer = (callPeerId, callType) => {
+        const key = callPeerId + '_' + callType;
+        if (ringingTimersRef.current.has(key)) {
+          clearTimeout(ringingTimersRef.current.get(key));
+          ringingTimersRef.current.delete(key);
+        }
+      };
+
+      const attachCallHandlers = (call, callType, callPeerId) => {
+        call.on('stream', (remoteStream) => {
+          clearRingingTimer(callPeerId, callType);
+          setRemoteStreams((prev) => [
+            ...prev.filter((s) => !(s.peerId === callPeerId && s.type === callType)),
+            { peerId: callPeerId, stream: remoteStream, type: callType, callRef: call }
+          ]);
+        });
+        call.on('close', () => {
+          clearRingingTimer(callPeerId, callType);
+          // Remove apenas a entrada DESSA chamada (não derruba outras).
+          const entry = activeCallsRef.current.find((c) => c.call === call);
+          if (entry && entry.localStream) {
+            entry.localStream.getTracks().forEach((t) => { try { t.stop(); } catch (err) { /* noop */ } });
+          }
+          if (entry && localStreamsRef.current.get(callPeerId + '_' + callType) === entry.localStream) {
+            localStreamsRef.current.delete(callPeerId + '_' + callType);
+          }
+          setActiveCalls((prev) => prev.filter((c) => c.call !== call));
+          setRemoteStreams((prev) => prev.filter((s) => s.callRef !== call));
+          refreshLocalVideo();
+        });
+        call.on('error', (err) => {
+          console.error('App: erro em chamada ' + callType + ' com', callPeerId, err);
+          try { call.close(); } catch (e) { /* noop */ }
+        });
+      };
+
+      const endCall = (peerIdToEnd, callType) => {
+        clearRingingTimer(peerIdToEnd, callType);
+        activeCallsRef.current
+          .filter((c) => c.peerId === peerIdToEnd && c.type === callType)
+          .forEach((entry) => {
+            if (entry.localStream) {
+              entry.localStream.getTracks().forEach((t) => { try { t.stop(); } catch (err) { /* noop */ } });
+            }
+            localStreamsRef.current.delete(peerIdToEnd + '_' + callType);
+            try { entry.call.close(); } catch (err) { /* noop */ }
+          });
+        setActiveCalls((prev) => prev.filter((c) => !(c.peerId === peerIdToEnd && c.type === callType)));
+        setRemoteStreams((prev) => prev.filter((s) => !(s.peerId === peerIdToEnd && s.type === callType)));
+        refreshLocalVideo();
+      };
+
+      // ---- Chamada recebida: permissão antes de qualquer mídia ----
+      // A chamada NÃO é atendida automaticamente: mostramos um aviso com
+      // Aceitar/Recusar e só após o aceite pedimos getUserMedia e chamamos
+      // call.answer(stream). Limitacao do PeerJS: não existe um "rejeitar"
+      // formal no protocolo — recusar/timeout e fechar a MediaConnection
+      // (call.close()) sem nunca ter ativado microfone/câmera.
+      const clearIncomingCall = (entry) => {
+        if (incomingCallTimeoutRef.current) {
+          clearTimeout(incomingCallTimeoutRef.current);
+          incomingCallTimeoutRef.current = null;
+        }
+        if (!entry || incomingCallRef.current === entry) {
+          incomingCallRef.current = null;
+          setIncomingCall(null);
+        }
+      };
+
+      const finishIncomingCall = (entry, message, kind, closeCall) => {
+        if (!entry || entry.status === 'ended' || entry.status === 'accepted') return;
+        entry.status = 'ended';
+        clearIncomingCall(entry);
+        if (closeCall) {
+          try { entry.call.close(); } catch (err) { /* chamada já encerrada */ }
+        }
+        if (message) notify(message, kind || 'info');
+      };
+
+      const handleIncomingCall = (call) => {
+        const callType = call && call.metadata && call.metadata.type === 'voice' ? 'voice' : 'video';
+        const callerId = call && call.peer;
+        console.log('PeerJS: chamada recebida', callType, 'de', callerId);
+        if (!call || !callerId) {
+          try { call && call.close(); } catch (err) { /* noop */ }
+          return;
+        }
+        const pending = incomingCallRef.current;
+        if (pending) {
+          // Ja ha um aviso pendente: não empilha. Duplicada do mesmo peer e
+          // encerrada em silêncio; outro peer recebe "ocupado" (fechamento).
+          try { call.close(); } catch (err) { /* noop */ }
+          if (pending.peerId !== callerId) {
+            notify('Chamada recebida de ' + getContactName(callerId) + ' enquanto outra chamada aguardava resposta; ela foi encerrada.', 'info');
+          }
+          return;
+        }
+        if (activeCallsRef.current.some((c) => c.peerId === callerId && c.type === callType)) {
+          try { call.close(); } catch (err) { /* noop */ }
+          return;
+        }
+        const entry = { call, peerId: callerId, type: callType, status: 'ringing' };
+        incomingCallRef.current = entry;
+        setIncomingCall({ peerId: callerId, type: callType, name: getContactName(callerId), accepting: false });
+        // Quem chama desistiu (ou deu erro) antes do aceite: o aviso some e
+        // nada fica pendurado. Após o aceite estes handlers viram no-op
+        // (status 'accepted') e quem cuida é o attachCallHandlers.
+        call.on('close', () => {
+          if (entry.status === 'ringing' || entry.status === 'accepting') {
+            finishIncomingCall(entry, getContactName(callerId) + ' encerrou a chamada antes do aceite.', 'info', false);
+          }
+        });
+        call.on('error', (err) => {
+          console.error('App: erro em chamada recebida de', callerId, err);
+          if (entry.status === 'ringing' || entry.status === 'accepting') {
+            finishIncomingCall(entry, 'A chamada recebida de ' + getContactName(callerId) + ' falhou e foi encerrada.', 'error', true);
+          }
+        });
+        incomingCallTimeoutRef.current = setTimeout(() => {
+          if (incomingCallRef.current === entry && entry.status === 'ringing') {
+            finishIncomingCall(entry, 'Chamada não atendida de ' + getContactName(callerId) + '.', 'info', true);
+          }
+        }, INCOMING_CALL_TIMEOUT_MS);
+      };
+
+      const rejectIncomingCall = () => {
+        const entry = incomingCallRef.current;
+        if (!entry || entry.status !== 'ringing') return;
+        finishIncomingCall(entry, 'Chamada de ' + getContactName(entry.peerId) + ' recusada.', 'info', true);
+      };
+
+      const acceptIncomingCall = async () => {
+        const entry = incomingCallRef.current;
+        if (!entry || entry.status !== 'ringing') return;
+        entry.status = 'accepting';
+        if (incomingCallTimeoutRef.current) {
+          clearTimeout(incomingCallTimeoutRef.current);
+          incomingCallTimeoutRef.current = null;
+        }
+        setIncomingCall((prev) => (prev ? { ...prev, accepting: true } : prev));
+        let stream = null;
+        try {
+          // Mídia só agora, após o aceite explícito, adequada ao tipo.
+          // Se a câmera falhar mas o microfone funcionar, atende só com voz.
+          const acquired = await acquireCallMedia(entry.type);
+          stream = acquired.stream;
+          if (acquired.audioOnly) {
+            notify('Câmera indisponível: ' + mediaErrorReason(acquired.videoError, 'video') + '. A chamada continuará só com voz.', 'info');
+          }
+          if (entry.status === 'ended' || incomingCallRef.current !== entry) {
+            // Quem chamava desistiu enquanto a permissão era pedida.
+            stream.getTracks().forEach((t) => { try { t.stop(); } catch (err) { /* noop */ } });
+            return;
+          }
+          entry.status = 'accepted';
+          localStreamsRef.current.set(entry.peerId + '_' + entry.type, stream);
+          if (entry.type === 'video') refreshLocalVideo();
+          clearIncomingCall(entry);
+          setActiveCalls((prev) => [
+            ...prev.filter((c) => c.call !== entry.call),
+            { peerId: entry.peerId, call: entry.call, localStream: stream, type: entry.type, direction: 'incoming' }
+          ]);
+          attachCallHandlers(entry.call, entry.type, entry.peerId);
+          entry.call.answer(stream);
+        } catch (err) {
+          console.error('App: erro ao aceitar chamada recebida', err);
+          if (stream) {
+            stream.getTracks().forEach((t) => { try { t.stop(); } catch (e) { /* noop */ } });
+          }
+          if (!stream || localStreamsRef.current.get(entry.peerId + '_' + entry.type) === stream) {
+            localStreamsRef.current.delete(entry.peerId + '_' + entry.type);
+          }
+          setActiveCalls((prev) => prev.filter((c) => c.call !== entry.call));
+          refreshLocalVideo();
+          const wasEnded = entry.status === 'ended';
+          entry.status = 'ended';
+          clearIncomingCall(entry);
+          try { entry.call.close(); } catch (e) { /* noop */ }
+          if (!wasEnded) {
+            notify(mediaErrorMessage(err, entry.type) + ' A chamada foi encerrada.', 'error', 15000);
+          }
+        }
+      };
+
+      const removeConnection = (conn) => {
+        const stillOpen = connectionsRef.current.some((c) => c !== conn && c.peer === conn.peer && c.open);
+        sendQueuesRef.current.delete(conn);
+        connHealthRef.current.delete(conn);
+        setConnections((prev) => prev.filter((c) => c !== conn));
+        if (!stillOpen) {
+          endCall(conn.peer, 'voice');
+          endCall(conn.peer, 'video');
+        }
+      };
+
+      const attachDataHandlers = (conn) => {
+        conn.on('open', () => {
+          console.log('PeerJS: conexão de dados aberta com', conn.peer);
+          clearPending(conn.peer);
+          if (pendingConnectionsRef.current.get(conn.peer) === conn) pendingConnectionsRef.current.delete(conn.peer);
+          connHealthRef.current.set(conn, { lastPong: Date.now() });
+          setConnections((prev) => {
+            if (prev.some((c) => c === conn)) return prev;
+            return [...prev.filter((c) => c.peer !== conn.peer || c.open === false), conn];
+          });
+        });
+        conn.on('data', (data) => {
+          if (data && typeof data === 'object' && !Array.isArray(data)) {
+            if (data.type === 'ping') {
+              try { conn.send({ type: 'pong' }); } catch (err) { /* canal morto */ }
+              return;
+            }
+            if (data.type === 'pong') {
+              const health = connHealthRef.current.get(conn);
+              if (health) health.lastPong = Date.now();
+              return;
+            }
+          }
+          handleIncomingData(data, conn.peer);
+        });
+        conn.on('close', () => {
+          console.log('PeerJS: conexão de dados fechada com', conn.peer);
+          connHealthRef.current.delete(conn);
+          if (pendingConnectionsRef.current.get(conn.peer) === conn) pendingConnectionsRef.current.delete(conn.peer);
+          removeConnection(conn);
+        });
+        conn.on('error', (err) => {
+          console.error('PeerJS: erro na conexão de dados com', conn.peer, err);
+          clearPending(conn.peer);
+          if (pendingConnectionsRef.current.get(conn.peer) === conn) pendingConnectionsRef.current.delete(conn.peer);
+          connHealthRef.current.delete(conn);
+          removeConnection(conn);
+        });
+      };
+
+      // ---- PeerJS ----
+      useEffect(() => {
+        if (!peerId) return undefined;
+
+        let disposed = false;
+        console.log('App: inicializando PeerJS com ID', peerId);
+        setServerStatus('connecting');
+
+        const peer = new Peer(peerId, {
+          host: '0.peerjs.com',
+          port: 443,
+          secure: true,
+          config: {
+            iceServers: ICE_SERVERS,
+            sdpSemantics: 'unified-plan',
+            iceTransportPolicy: 'all',
+            bundlePolicy: 'max-bundle',
+            rtcpMuxPolicy: 'require',
+            iceCandidatePoolSize: 10
+          },
+          debug: 0
+        });
+        peerRef.current = peer;
+
+        peer.on('open', (id) => {
+          if (disposed) return;
+          console.log('PeerJS: conectado ao servidor com ID', id);
+          setIsPeerInitialized(true);
+          setServerStatus('online');
+          idRetriesRef.current = 0;
+          reconnectAttemptsRef.current = 0;
+        });
+
+        peer.on('disconnected', () => {
+          if (disposed) return;
+          console.warn('PeerJS: desconectado do servidor, tentando reconectar...');
+          setIsPeerInitialized(false);
+          setServerStatus('offline');
+          const scheduleReconnect = () => {
+            if (disposed || peer.destroyed) return;
+            if (reconnectAttemptsRef.current >= 8) {
+              notify('Não foi possível reconectar ao servidor de sinalização. Verifique sua conexão e recarregue a página.', 'error');
+              return;
+            }
+            reconnectAttemptsRef.current += 1;
+            const delay = Math.min(30000, 1500 * Math.pow(2, reconnectAttemptsRef.current - 1));
+            clearTimeout(reconnectTimerRef.current);
+            reconnectTimerRef.current = setTimeout(() => {
+              if (disposed || peer.destroyed) return;
+              try { peer.reconnect(); } catch (err) {
+                console.error('PeerJS: falha ao reconectar', err);
+                scheduleReconnect();
+              }
+            }, delay);
+          };
+          scheduleReconnect();
+        });
+
+        peer.on('close', () => {
+          if (disposed) return;
+          console.warn('PeerJS: conexão com o servidor encerrada.');
+          setIsPeerInitialized(false);
+          setServerStatus('offline');
+          notify('Conexão com o servidor de sinalização encerrada. Recarregue a página para reconectar.', 'error');
+        });
+
+        peer.on('error', (err) => {
+          if (disposed) return;
+          console.error('PeerJS: erro:', err && err.type, err);
+          if (err && err.type === 'unavailable-id') {
+            if (idRetriesRef.current >= 5) {
+              notify('Não foi possível obter um ID único (ID já em uso). Recarregue a página.', 'error');
+              return;
+            }
+            idRetriesRef.current += 1;
+            const newId = generateId();
+            safeSetItem(PEER_ID_STORAGE_KEY, newId);
+            notify('ID já em uso (outra aba com o mesmo arquivo?). Novo ID gerado: ' + newId, 'info');
+            setPeerId(newId);
+          } else if (err && err.type === 'peer-unavailable') {
+            const match = /([A-Za-z0-9]{4,16})[\s.,]*$/.exec(String(err.message || ''));
+            const deadPeer = match ? match[1] : null;
+            if (deadPeer) {
+              setConnections((prev) => prev.filter((c) => c.peer !== deadPeer));
+              clearPending(deadPeer);
+              endCall(deadPeer, 'voice');
+              endCall(deadPeer, 'video');
+              notify('Contato ' + getContactName(deadPeer) + ' está offline.', 'error');
+            } else {
+              notify('Usuário offline.', 'error');
+            }
+          } else {
+            if (err && ['network', 'server-error', 'socket-error', 'socket-closed', 'invalid-id', 'browser-incompatible'].indexOf(err.type) !== -1) {
+              setIsPeerInitialized(false);
+              setServerStatus('offline');
+            } else {
+              setServerStatus((prev) => (prev === 'connecting' ? 'offline' : prev));
+            }
+            notify('Erro de conexão PeerJS: ' + (err && err.type ? err.type : 'desconhecido'), 'error');
+          }
+        });
+
+        peer.on('connection', (conn) => {
+          console.log('PeerJS: conexão de dados recebida de', conn.peer);
+          const pendingOut = pendingConnectionsRef.current.get(conn.peer);
+          if (pendingOut && pendingOut !== conn && !pendingOut.open) {
+            // Os dois lados conectaram ao mesmo tempo: mantem a de saida.
+            try { conn.close(); } catch (err) { /* noop */ }
+            return;
+          }
+          attachDataHandlers(conn);
+        });
+
+        peer.on('call', (call) => {
+          // Não atende sozinha: mostra Aceitar/Recusar e só após o aceite
+          // pede microfone/camera (ver handleIncomingCall).
+          handleIncomingCall(call);
+        });
+
+        return () => {
+          disposed = true;
+          console.log('App: limpando PeerJS e streams');
+          Object.keys(pendingTimersRef.current).forEach((k) => clearTimeout(pendingTimersRef.current[k]));
+          pendingTimersRef.current = {};
+          setPendingPeers([]);
+          if (peerRef.current === peer) {
+            try { peerRef.current.destroy(); } catch (err) { /* noop */ }
+            peerRef.current = null;
+          }
+          localStreamsRef.current.forEach((stream, key) => {
+            stream.getTracks().forEach((track) => { try { track.stop(); } catch (err) { /* noop */ } });
+            console.log('App (limpeza): stream local encerrada', key);
+          });
+          localStreamsRef.current.clear();
+          Object.keys(pendingFiles.current).forEach((transferId) => delete pendingFiles.current[transferId]);
+          pendingTransferBytesRef.current = 0;
+          pendingConnectionsRef.current.clear();
+          if (incomingCallTimeoutRef.current) {
+            clearTimeout(incomingCallTimeoutRef.current);
+            incomingCallTimeoutRef.current = null;
+          }
+          if (incomingCallRef.current) {
+            incomingCallRef.current.status = 'ended';
+            try { incomingCallRef.current.call.close(); } catch (err) { /* noop */ }
+            incomingCallRef.current = null;
+          }
+          setIncomingCall(null);
+          setActiveCalls([]);
+          setRemoteStreams([]);
+          setIsLocalVideoVisible(false);
+          setIsPeerInitialized(false);
+          if (localVideoRef.current) localVideoRef.current.srcObject = null;
+        };
+      }, [peerId, peerEpoch]);
+
+      const connectToPeer = (targetId) => {
+        const clean = String(targetId || '').trim().toUpperCase();
+        if (!isValidPeerIdFormat(clean)) {
+          notify('ID inválido para conexão.', 'error');
+          return false;
+        }
+        if (clean === peerIdRef.current) {
+          notify('Você não pode conectar a si mesmo.', 'error');
+          return false;
+        }
+        if (!peerRef.current || !isPeerInitialized) {
+          notify('Aguarde: ainda não há conexão com o servidor de sinalização.', 'error');
+          return false;
+        }
+        if (connectionsRef.current.some((c) => c.peer === clean && c.open)) {
+          setSelectedContact(clean);
+          return true;
+        }
+        const pendingConnection = pendingConnectionsRef.current.get(clean);
+        if (pendingConnection && (pendingConnection.open || pendingConnection._connecting)) {
+          setSelectedContact(clean);
+          return true;
+        }
+        console.log('App: conectando ao peer', clean);
+        try {
+          const conn = peerRef.current.connect(clean, { reliable: true });
+          if (!conn) throw new Error('Não foi possível criar a conexão');
+          pendingConnectionsRef.current.set(clean, conn);
+          markPending(clean);
+          attachDataHandlers(conn);
+          setSelectedContact(clean);
+          return true;
+        } catch (err) {
+          console.error('App: erro ao estabelecer conexão', err);
+          notify('Erro ao conectar com ' + getContactName(clean) + ': ' + (err && err.message ? err.message : 'contato offline ou ID inválido'), 'error');
+          return false;
+        }
+      };
+
+      // Status reflete a rede do navegador na hora (sem esperar o PeerJS).
+      useEffect(() => {
+        const onOffline = () => {
+          setServerStatus('offline');
+          notify('Sem conexão com a internet.', 'error');
+        };
+        const onOnline = () => {
+          notify('Conexão com a internet restabelecida.', 'success');
+          const peer = peerRef.current;
+          if (peer && peer.disconnected && !peer.destroyed) {
+            setServerStatus('connecting');
+            try { peer.reconnect(); } catch (err) { /* backoff do disconnected cuida */ }
+          } else if (peer) {
+            setIsPeerInitialized(true);
+            setServerStatus('online');
+          }
+        };
+        window.addEventListener('offline', onOffline);
+        window.addEventListener('online', onOnline);
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) setServerStatus('offline');
+        return () => {
+          window.removeEventListener('offline', onOffline);
+          window.removeEventListener('online', onOnline);
+        };
+      }, []);
+
+      const saveUserName = () => {
+        const trimmed = (userName || '').trim();
+        if (!trimmed) {
+          notify('O nome não pode ficar vazio.', 'error');
+          return;
+        }
+        const clean = trimmed.slice(0, MAX_NAME_LEN);
+        safeSetItem(K.userName, clean);
+        setUserName(clean);
+        setEditingName(false);
+      };
+
+      const copyPeerId = async () => {
+        const text = peerIdRef.current;
+        if (!text) {
+          notify('ID ainda não gerado, aguarde.', 'error');
+          return;
+        }
+        let copied = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          }
+        } catch (err) { copied = false; }
+        if (!copied) {
+          try {
+            const helper = document.createElement('textarea');
+            helper.value = text;
+            helper.setAttribute('readonly', '');
+            helper.style.position = 'fixed';
+            helper.style.opacity = '0';
+            document.body.appendChild(helper);
+            helper.select();
+            copied = document.execCommand('copy');
+            document.body.removeChild(helper);
+          } catch (err) { copied = false; }
+        }
+        notify(copied ? 'ID copiado para a área de transferência!' : 'Não foi possível copiar. Seu ID: ' + text, copied ? 'success' : 'error');
+      };
+
+      const addContact = (name, id) => {
+        const updated = [...contactsRef.current.filter((c) => c.peerId !== id), { name, peerId: id }];
+        setContacts(updated);
+      };
+
+      const removeContact = (contactPeerId) => {
+        console.log('App: removendo contato', contactPeerId);
+        setContacts((prev) => prev.filter((c) => c.peerId !== contactPeerId));
+        // Remover tambem encerra a conversa: sem isso o contato removido
+        // continuava conectado e trocando mensagens.
+        clearPending(contactPeerId);
+        const pendingConn = pendingConnectionsRef.current.get(contactPeerId);
+        if (pendingConn) {
+          pendingConnectionsRef.current.delete(contactPeerId);
+          try { pendingConn.close(); } catch (err) { /* noop */ }
+        }
+        connectionsRef.current
+          .filter((c) => c.peer === contactPeerId)
+          .forEach((conn) => {
+            try { conn.close(); } catch (err) { /* noop */ }
+            removeConnection(conn);
+          });
+        endCall(contactPeerId, 'voice');
+        endCall(contactPeerId, 'video');
+        setSelectedContact((prev) => (prev === contactPeerId ? null : prev));
+        notify('Contato removido e conversa desconectada. O histórico salvo foi mantido.', 'info');
+      };
+
+      const handleFileChange = (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (fileInputRef.current) fileInputRef.current.value = '';
+        if (!file) return;
+        if (!userNameRef.current || !userNameRef.current.trim()) {
+          notify('Defina seu nome antes de enviar arquivos.', 'error');
+          setEditingName(true);
+          return;
+        }
+        if (!selectedContact) {
+          notify('Selecione um contato.', 'error');
+          return;
+        }
+        const conn = connectionsRef.current.find((c) => c.peer === selectedContact && c.open);
+        if (!conn) {
+          notify('Contato ' + getContactName(selectedContact) + ' está offline.', 'error');
+          return;
+        }
+        if (file.size > MAX_FILE_SIZE) {
+          notify('Arquivo muito grande (máx. 200 MB).', 'error');
+          return;
+        }
+        if (file.size > 50 * 1024 * 1024) {
+          notify('Arquivo grande — a transferência pode demorar.', 'info');
+        }
+        sendChunkedData(conn, 'fileId', file, 'file', { fileName: sanitizeFileName(file.name) });
+      };
+
+      const handleAudioRecording = (audioBlob, targetContact) => {
+        if (!userNameRef.current || !userNameRef.current.trim()) {
+          notify('Defina seu nome antes de enviar áudios.', 'error');
+          setEditingName(true);
+          return;
+        }
+        if (!targetContact) {
+          notify('Selecione um contato para enviar o áudio.', 'error');
+          return;
+        }
+        const conn = connectionsRef.current.find((c) => c.peer === targetContact && c.open);
+        if (!conn) {
+          notify('Contato ' + getContactName(targetContact) + ' está offline.', 'error');
+          return;
+        }
+        sendChunkedData(conn, 'audioId', audioBlob, 'audio', {});
+      };
+
+      const armRingingTimeout = (peerIdToCall, callType) => {
+        clearRingingTimer(peerIdToCall, callType);
+        const timer = setTimeout(() => {
+          ringingTimersRef.current.delete(peerIdToCall + '_' + callType);
+          const stillCalling = activeCallsRef.current.some(
+            (c) => c.peerId === peerIdToCall && c.type === callType && c.direction === 'outgoing'
+          );
+          if (stillCalling) {
+            endCall(peerIdToCall, callType);
+            notify(getContactName(peerIdToCall) + ' não atendeu a chamada.', 'info');
+          }
+        }, OUTGOING_CALL_TIMEOUT_MS);
+        ringingTimersRef.current.set(peerIdToCall + '_' + callType, timer);
+      };
+
+      const startVoiceCall = async (peerIdToCall) => {
+        if (!peerRef.current || !isPeerInitialized) {
+          notify('Peer não inicializado. Aguarde a conexão com o servidor.', 'error');
+          return;
+        }
+        if (!peerIdToCall) {
+          notify('Selecione um contato.', 'error');
+          return;
+        }
+        if (activeCallsRef.current.some((c) => c.peerId === peerIdToCall && c.type === 'voice')) return;
+        const conn = connectionsRef.current.find((c) => c.peer === peerIdToCall && c.open);
+        if (!conn) {
+          notify('Contato ' + getContactName(peerIdToCall) + ' está offline.', 'error');
+          return;
+        }
+        const guardKey = peerIdToCall + '_voice';
+        if (outgoingCallGuardRef.current.has(guardKey)) return;
+        outgoingCallGuardRef.current.add(guardKey);
+        try {
+          console.log('App: iniciando chamada de voz com', peerIdToCall);
+          const acquired = await acquireCallMedia('voice');
+          const stream = acquired.stream;
+          try {
+            if (!peerRef.current || peerRef.current.destroyed) {
+              stream.getTracks().forEach((t) => { try { t.stop(); } catch (err) { /* noop */ } });
+              return;
+            }
+            localStreamsRef.current.set(peerIdToCall + '_voice', stream);
+            const call = peerRef.current.call(peerIdToCall, stream, { metadata: { type: 'voice' } });
+            setActiveCalls((prev) => [
+              ...prev,
+              { peerId: peerIdToCall, call, localStream: stream, type: 'voice', direction: 'outgoing' }
+            ]);
+            attachCallHandlers(call, 'voice', peerIdToCall);
+            armRingingTimeout(peerIdToCall, 'voice');
+          } catch (err) {
+            stream.getTracks().forEach((t) => { try { t.stop(); } catch (e) { /* noop */ } });
+            localStreamsRef.current.delete(peerIdToCall + '_voice');
+            throw err;
+          }
+        } catch (err) {
+          console.error('App: erro ao iniciar chamada de voz', err);
+          notify(mediaErrorMessage(err, 'voice'), 'error', 15000);
+        } finally {
+          outgoingCallGuardRef.current.delete(guardKey);
+        }
+      };
+
+      const toggleVideoCall = async (peerIdToCall) => {
+        if (!peerRef.current || !isPeerInitialized) {
+          notify('Peer não inicializado. Aguarde a conexão com o servidor.', 'error');
+          return;
+        }
+        if (!peerIdToCall) {
+          notify('Selecione um contato.', 'error');
+          return;
+        }
+        const myVideoCalls = activeCallsRef.current.filter(
+          (c) => c.peerId === peerIdToCall && c.type === 'video'
+        );
+        const isSendingVideo = myVideoCalls.some((c) => c.localStream);
+
+        if (isSendingVideo) {
+          // Desliga a câmera: encerra apenas as chamadas de vídeo cujo stream
+          // local é nosso (mantém as recebidas, para continuar vendo o parceiro).
+          console.log('App: desligando câmera para', peerIdToCall);
+          const ownVideoCalls = myVideoCalls.filter((c) => c.localStream);
+          ownVideoCalls.forEach((entry) => {
+            // Libera a câmera já, sem depender do evento close do PeerJS.
+            stopMediaStream(entry.localStream);
+            if (localStreamsRef.current.get(peerIdToCall + '_video') === entry.localStream) {
+              localStreamsRef.current.delete(peerIdToCall + '_video');
+            }
+            try { entry.call.close(); } catch (err) { /* noop */ }
+          });
+          setActiveCalls((prev) => prev.filter((c) => ownVideoCalls.indexOf(c) === -1));
+          refreshLocalVideo();
+          return;
+        }
+
+        const conn = connectionsRef.current.find((c) => c.peer === peerIdToCall && c.open);
+        if (!conn) {
+          notify('Contato ' + getContactName(peerIdToCall) + ' está offline.', 'error');
+          return;
+        }
+        const guardKey = peerIdToCall + '_video';
+        if (outgoingCallGuardRef.current.has(guardKey)) return;
+        outgoingCallGuardRef.current.add(guardKey);
+        try {
+          console.log('App: obtendo stream de vídeo para', peerIdToCall);
+          const acquired = await acquireCallMedia('video');
+          const stream = acquired.stream;
+          const effectiveType = acquired.audioOnly ? 'voice' : 'video';
+          try {
+            if (!peerRef.current || peerRef.current.destroyed) {
+              stopMediaStream(stream);
+              return;
+            }
+            if (acquired.audioOnly && activeCallsRef.current.some((c) => c.peerId === peerIdToCall && c.type === 'voice')) {
+              stopMediaStream(stream);
+              notify('Câmera indisponível: ' + mediaErrorReason(acquired.videoError, 'video') + '. Você já está em chamada de voz com este contato.', 'info');
+              return;
+            }
+            if (acquired.audioOnly) {
+              notify('Câmera indisponível: ' + mediaErrorReason(acquired.videoError, 'video') + '. Ligando só com voz.', 'info');
+            }
+            localStreamsRef.current.set(peerIdToCall + '_' + effectiveType, stream);
+            refreshLocalVideo();
+            const call = peerRef.current.call(peerIdToCall, stream, { metadata: { type: effectiveType } });
+            setActiveCalls((prev) => [
+              ...prev,
+              { peerId: peerIdToCall, call, localStream: stream, type: effectiveType, direction: 'outgoing' }
+            ]);
+            attachCallHandlers(call, effectiveType, peerIdToCall);
+            armRingingTimeout(peerIdToCall, effectiveType);
+          } catch (err) {
+            stopMediaStream(stream);
+            if (localStreamsRef.current.get(peerIdToCall + '_' + effectiveType) === stream) {
+              localStreamsRef.current.delete(peerIdToCall + '_' + effectiveType);
+            }
+            refreshLocalVideo();
+            throw err;
+          }
+        } catch (err) {
+          console.error('App: erro ao iniciar vídeo', err);
+          notify(mediaErrorMessage(err, 'video'), 'error', 15000);
+        } finally {
+          outgoingCallGuardRef.current.delete(guardKey);
+        }
+      };
+
+      // ---- Persistência (debounce; sem URLs blob: e sem estados de progresso) ----
+      useEffect(() => {
+        if (!storageOkRef.current) return; // leitura inicial falhou: não sobrescrever
+        const timer = setTimeout(() => {
+          const persistable = messages.slice(-MAX_PERSISTED_MESSAGES).map((msg) => {
+            const clean = { ...msg };
+            if (typeof clean.fileData === 'string' && clean.fileData.indexOf('blob:') === 0) {
+              delete clean.fileData;
+              clean.expired = true;
+            }
+            if (typeof clean.audioData === 'string' && clean.audioData.indexOf('blob:') === 0) {
+              delete clean.audioData;
+              clean.expired = true;
+            }
+            delete clean.sending;
+            delete clean.receiving;
+            return clean;
+          });
+          let ok = safeSetItem(MESSAGES_STORAGE_KEY, JSON.stringify(persistable));
+          if (!ok) {
+            // localStorage cheio: mantém apenas as mensagens mais recentes.
+            for (let keep = 500; keep >= 100 && !ok; keep = Math.floor(keep / 2)) {
+              ok = safeSetItem(MESSAGES_STORAGE_KEY, JSON.stringify(persistable.slice(-keep)));
+            }
+            if (!quotaWarnedRef.current) {
+              quotaWarnedRef.current = true;
+              notify(ok
+                ? 'Armazenamento cheio: só as mensagens mais recentes estão sendo salvas neste navegador.'
+                : 'Armazenamento cheio: não foi possível salvar o histórico neste navegador.', 'error');
+            }
+          }
+        }, 300);
+        return () => clearTimeout(timer);
+      }, [messages]);
+
+      useEffect(() => {
+        if (!storageOkRef.current) return; // leitura inicial falhou: não sobrescrever
+        safeSetItem(K.contacts, JSON.stringify(contacts));
+      }, [contacts]);
+
+      const serverStatusChip =
+        serverStatus === 'online' ? (
+          <span className="status-chip online" data-testid="server-status" data-status="online">servidor: online</span>
+        ) : serverStatus === 'connecting' ? (
+          <span className="status-chip connecting" data-testid="server-status" data-status="connecting">servidor: conectando…</span>
+        ) : (
+          <span className="status-chip offline" data-testid="server-status" data-status="offline">servidor: offline</span>
+        );
+
+      const voiceCallPeers = Array.from(
+        new Set(activeCalls.filter((c) => c.type === 'voice').map((c) => c.peerId))
+      );
+      const remoteVideoStreams = remoteStreams.filter((s) => s.type === 'video');
+
+      return (
+        <div className="app-shell">
+          <input
+            type="file"
+            ref={fileInputRef}
+            style={{ display: 'none' }}
+            onChange={handleFileChange}
+            aria-hidden="true"
+            tabIndex={-1}
+            data-testid="file-input"
+          />
+          <div className="app-header">
+            <h1 className="app-title">Chat K10</h1>
+            <div className="header-buttons">
+              <button
+                onClick={() => setShowContacts(true)}
+                className="header-button"
+                title="Contatos"
+                aria-label="Contatos"
+                data-testid="contacts-button"
+              >
+                <i className="fas fa-address-book"></i>
+              </button>
+              <button
+                onClick={() => setDarkMode((prev) => !prev)}
+                className="header-button"
+                title="Modo Noturno"
+                aria-label="Alternar modo noturno"
+                data-testid="dark-mode-button"
+              >
+                {darkMode ? '☀️' : '🌙'}
+              </button>
+            </div>
+          </div>
+
+          <div className="user-info-container">
+            {editingName ? (
+              <div className="user-name-form">
+                <input
+                  type="text"
+                  value={userName}
+                  onChange={(e) => setUserName(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') saveUserName(); }}
+                  placeholder="Digite seu nome"
+                  maxLength={MAX_NAME_LEN + 10}
+                  autoFocus
+                  aria-label="Seu nome"
+                  data-testid="name-input"
+                />
+                <button
+                  onClick={saveUserName}
+                  disabled={!userName.trim()}
+                  data-testid="save-name-button"
+                >
+                  Salvar
+                </button>
+              </div>
+            ) : (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                <span className="username" data-testid="username-display">{userName}</span>
+                <button
+                  className="user-edit-button"
+                  onClick={() => setEditingName(true)}
+                  data-testid="edit-name-button"
+                >
+                  Editar
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="peer-id-container">
+            <span className="peer-id-text" data-testid="peer-id-display">
+              Seu ID: {peerId || 'gerando...'}
+            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+              {!IS_PRIMARY_TAB && (
+                <span className="status-chip connecting" data-testid="tab-role" title="Esta aba tem um perfil próprio (dados salvos por aba). A primeira aba do arquivo usa o perfil principal.">
+                  aba própria
+                </span>
+              )}
+              {serverStatusChip}
+              <button onClick={copyPeerId} data-testid="copy-id-button">
+                Copiar
+              </button>
+            </div>
+          </div>
+
+          {(remoteVideoStreams.length > 0 || isLocalVideoVisible) && (
+            <div className="video-container" data-testid="video-container">
+              {isLocalVideoVisible && (
+                <div>
+                  <div className="video-label">Você</div>
+                  <video
+                    className="local-video-player"
+                    ref={localVideoRef}
+                    autoPlay
+                    muted
+                    playsInline
+                    data-testid="local-video"
+                  ></video>
+                </div>
+              )}
+              {remoteVideoStreams.map((streamData) => (
+                <div key={streamData.peerId}>
+                  <div className="video-label">{getContactName(streamData.peerId)}</div>
+                  <video
+                    className="video-player"
+                    ref={(el) => { videoRefs.current[streamData.peerId] = el; }}
+                    autoPlay
+                    playsInline
+                    data-testid="remote-video"
+                    data-peer={streamData.peerId}
+                  ></video>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {voiceCallPeers.map((callPeerId) => (
+            <div key={callPeerId} className="audio-call-container" data-testid="voice-call-banner">
+              <span>📞 Chamada de voz com {getContactName(callPeerId)}</span>
+              <button
+                className="call-end-button"
+                onClick={() => endCall(callPeerId, 'voice')}
+                data-testid="end-call-button"
+              >
+                Encerrar
+              </button>
+              <audio
+                ref={(el) => { audioRefs.current[callPeerId] = el; }}
+                autoPlay
+                data-testid="voice-call-audio"
+              ></audio>
+            </div>
+          ))}
+
+          {incomingCall && (
+            <div className="incoming-call-overlay" data-testid="incoming-call-banner">
+              <div
+                className="incoming-call-card"
+                data-testid="incoming-call-modal"
+                role="alertdialog"
+                aria-modal="true"
+                aria-label={'Chamada de ' + (incomingCall.type === 'voice' ? 'voz' : 'vídeo') + ' recebida de ' + incomingCall.name}
+              >
+                <div className="incoming-call-icon">{incomingCall.type === 'voice' ? '📞' : '📹'}</div>
+                <h2>Chamada de {incomingCall.type === 'voice' ? 'voz' : 'vídeo'} recebida</h2>
+                <p className="incoming-call-name">{incomingCall.name}</p>
+                {incomingCall.name !== incomingCall.peerId && (
+                  <p className="incoming-call-id">ID: {incomingCall.peerId}</p>
+                )}
+                <p className="incoming-call-note">
+                  {incomingCall.accepting
+                    ? 'Conectando…'
+                    : 'Aceitar ativa ' + (incomingCall.type === 'voice' ? 'o microfone' : 'a câmera e o microfone') + '.'}
+                </p>
+                <div className="incoming-call-actions">
+                  <button
+                    type="button"
+                    className="incoming-call-reject"
+                    onClick={rejectIncomingCall}
+                    disabled={incomingCall.accepting}
+                    data-testid="reject-call-button"
+                  >
+                    Recusar
+                  </button>
+                  <button
+                    type="button"
+                    className="incoming-call-accept"
+                    onClick={acceptIncomingCall}
+                    disabled={incomingCall.accepting}
+                    data-testid="accept-call-button"
+                  >
+                    Aceitar
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {showContacts ? (
+            <ContactsScreen
+              contacts={contacts}
+              onAddContact={addContact}
+              onRemoveContact={removeContact}
+              onBack={() => setShowContacts(false)}
+              onSelectContact={(contactPeerId) => {
+                connectToPeer(contactPeerId);
+                setShowContacts(false);
+              }}
+              ownId={peerId}
+            />
+          ) : (
+            <UpdatedChatManager
+              connections={connections}
+              messages={messages}
+              setMessages={setMessages}
+              userName={userName}
+              peerId={peerId}
+              activeCalls={activeCalls}
+              endCall={endCall}
+              startVoiceCall={startVoiceCall}
+              toggleVideoCall={toggleVideoCall}
+              remoteStreams={remoteStreams}
+              audioRefs={audioRefs}
+              videoRefs={videoRefs}
+              handleFileChange={handleFileChange}
+              fileInputRef={fileInputRef}
+              handleAudioRecording={handleAudioRecording}
+              newMessage={newMessage}
+              setNewMessage={setNewMessage}
+              showEmojiPanel={showEmojiPanel}
+              setShowEmojiPanel={setShowEmojiPanel}
+              getContactName={getContactName}
+              selectedContact={selectedContact}
+              setSelectedContact={setSelectedContact}
+              connectToPeer={connectToPeer}
+              notify={notify}
+              pendingPeers={pendingPeers}
+            />
+          )}
+
+          <div className="toast-container" role="status" aria-live="polite">
+            {toasts.map((toast) => (
+              <div key={toast.id} className={'toast toast-' + toast.kind} data-testid="toast" role={toast.kind === 'error' ? 'alert' : 'status'}>
+                <span className="toast-text">{toast.kind === 'error' ? '⚠ ' : ''}{toast.text}</span>
+                <button type="button" className="toast-close" data-testid="toast-close"
+                  aria-label="Fechar aviso" title="Fechar aviso" onClick={() => dismissToast(toast.id)}>×</button>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    };
+
+    // Renderização do aplicativo (após o handshake que define o perfil da
+    // aba e a migração dos dados do app original, quando aplicável)
+    setupTabNamespace().then(() => {
+      migrateOriginalKeys();
+      ReactDOM.createRoot(document.getElementById('root')).render(
+        <ErrorBoundary>
+          <App />
+        </ErrorBoundary>
+      );
+    });
+    //
+    // FIM
+  </script>
+</body>
+</html>

@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Servidor K10</title>
+<meta name="robots" content="noindex,follow">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background-color: #f5f5f5;
+    }
+    #root {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .peer-id-container {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+      padding: 10px;
+      background: #f8f9fa;
+      border-radius: 5px;
+    }
+    .message {
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 5px;
+    }
+    .message.you {
+      background-color: #e3f2fd;
+      margin-left: 20%;
+    }
+    .message.other {
+      background-color: #f1f1f1;
+      margin-right: 20%;
+    }
+    .file-link {
+      color: #1976d2;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .progress-container {
+      margin-top: 5px;
+    }
+    .progress-bar {
+      height: 5px;
+      background: #ddd;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .progress {
+      height: 100%;
+      background: #4CAF50;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    .connected-peers {
+      margin-top: 10px;
+      padding: 10px;
+      background: #f9f9f9;
+      border-radius: 4px;
+    }
+    .peer-item {
+      margin: 5px 0;
+      padding: 5px;
+      background: #e3f2fd;
+      border-radius: 3px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+    }
+    button {
+      background: #4CAF50;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-left: 10px;
+    }
+    button:disabled {
+      background: #cccccc;
+      cursor: not-allowed;
+    }
+    .file-input-container {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .audio-player {
+      margin-top: 5px;
+      width: 100%;
+    }
+    .contact-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .contact-form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .contact-form input {
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+    .contacts-list {
+      max-height: 300px;
+      overflow-y: auto;
+      border-right: 4px solid #4CAF50;
+      padding-right: 10px;
+    }
+    .id-backup-container {
+      margin: 10px 0;
+      padding: 10px;
+      background-color: #fff3cd;
+      border-radius: 4px;
+      border: 1px solid #ffeeba;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .id-input {
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      width: 100px;
+      margin-right: 10px;
+    }
+    .copy-button {
+      background: #007bff;
+    }
+    .status-indicator {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+    .status-online {
+      background-color: #4CAF50;
+    }
+    .status-offline {
+      background-color: #ff0000;
+    }
+    .status-connecting {
+      background-color: #FFC107;
+    }
+    .distribution-stats {
+      margin-top: 15px;
+      padding: 10px;
+      background-color: #e3f2fd;
+      border-radius: 5px;
+    }
+    .message-source {
+      font-size: 0.8em;
+      color: #666;
+      margin-top: 3px;
+    }
+    .debug-container {
+      margin-top: 15px;
+      padding: 10px;
+      background-color: #e8f5e9;
+      border-radius: 5px;
+      border: 1px solid #c8e6c9;
+    }
+    .server-mode-container {
+      margin-top: 15px;
+      padding: 10px;
+      background-color: #e8f5e9;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+  </style>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.1/peerjs.min.js"></script>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    const PEER_ID_STORAGE_KEY = 'p2pChatDistributorId';
+    const DEFAULT_ID = 'AAAAAA';
+
+    const usePersistentId = () => {
+      const [peerId, setPeerId] = useState(() => {
+        try {
+          return localStorage.getItem(PEER_ID_STORAGE_KEY) || DEFAULT_ID;
+        } catch (e) {
+          return DEFAULT_ID;
+        }
+      });
+
+      useEffect(() => {
+        try {
+          localStorage.setItem(PEER_ID_STORAGE_KEY, peerId);
+          sessionStorage.setItem(PEER_ID_STORAGE_KEY, peerId);
+          document.cookie = `${PEER_ID_STORAGE_KEY}=${peerId}; max-age=31536000; path=/`;
+        } catch (e) {
+          console.error("Erro ao persistir ID:", e);
+        }
+      }, [peerId]);
+
+      return [peerId, setPeerId];
+    };
+
+    const IdBackupTools = ({ peerId, setPeerId, onSaveId, isConnected }) => {
+      const [editableId, setEditableId] = useState(peerId);
+      const [isEditing, setIsEditing] = useState(false);
+
+      const copyToClipboard = async () => {
+        let copied = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(peerId);
+            copied = true;
+          }
+        } catch (e) { copied = false; }
+        if (!copied) {
+          try {
+            const helper = document.createElement('textarea');
+            helper.value = peerId;
+            helper.setAttribute('readonly', '');
+            helper.style.position = 'fixed';
+            helper.style.opacity = '0';
+            document.body.appendChild(helper);
+            helper.select();
+            copied = document.execCommand('copy');
+            document.body.removeChild(helper);
+          } catch (e) { copied = false; }
+        }
+        alert(copied ? "ID copiado para a área de transferência!" : "Não foi possível copiar. Seu ID: " + peerId);
+      };
+
+      const startEditing = () => {
+        setEditableId(peerId);
+        setIsEditing(true);
+      };
+
+      const saveId = () => {
+        const clean = editableId.trim().toUpperCase();
+        if (!/^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/.test(clean)) {
+          alert("ID inválido: use 6 caracteres (letras e números, sem I, L, O, 0 e 1), igual aos chats.");
+          return;
+        }
+        if (clean !== peerId) {
+          setPeerId(clean);
+          if (onSaveId) onSaveId(clean);
+        }
+        setEditableId(clean);
+        setIsEditing(false);
+      };
+
+      return (
+        <div className="id-backup-container">
+          <div>
+            <strong>Distributor ID:</strong> 
+            {isEditing ? (
+              <>
+                <input 
+                  type="text" 
+                  className="id-input"
+                  value={editableId}
+                  onChange={(e) => setEditableId(e.target.value)}
+                  placeholder="Insira o ID" aria-label="ID do servidor"
+                />
+                <button onClick={saveId}>Salvar</button>
+                <button onClick={() => setIsEditing(false)}>Cancelar</button>
+              </>
+            ) : (
+              <>
+                {peerId}
+                <button onClick={copyToClipboard} className="copy-button">
+                  Copiar
+                </button>
+                <button 
+                  onClick={startEditing}
+                  disabled={isConnected}
+                >
+                  Editar
+                </button>
+              </>
+            )}
+          </div>
+          {isConnected && !isEditing && (
+            <p><small>Log out to edit ID</small></p>
+          )}
+        </div>
+      );
+    };
+
+    const DistributorApp = () => {
+      const [peerId, setPeerId] = usePersistentId();
+      const [connections, setConnections] = useState([]);
+      const [messages, setMessages] = useState([]);
+      const [connectionStatus, setConnectionStatus] = useState('desconectado');
+      const [stats, setStats] = useState({
+        messagesReceived: 0,
+        messagesDistributed: 0,
+        activeConnections: 0
+      });
+      // New state to control the mode
+      const [pureServerMode, setPureServerMode] = useState(true);
+      const [lastError, setLastError] = useState('');
+      const pureServerModeRef = useRef(true);
+      const intentionalDisconnectRef = useRef(false);
+      const reconnectTimerRef = useRef(null);
+      const rateRef = useRef(new Map());
+      
+      const peerInstance = useRef(null);
+      const messagesEndRef = useRef(null);
+      const activeConnectionsRef = useRef(new Map());
+
+      useEffect(() => {
+        if (messagesEndRef.current) {
+          messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
+        }
+      }, [messages]);
+
+      const toggleConnection = () => {
+        if (connectionStatus === 'conectado' || connectionStatus === 'conectando') {
+          disconnectPeer();
+        } else {
+          setupPeer();
+        }
+      };
+
+      const disconnectPeer = () => {
+        intentionalDisconnectRef.current = true;
+        if (reconnectTimerRef.current) { clearTimeout(reconnectTimerRef.current); reconnectTimerRef.current = null; }
+        if (peerInstance.current) {
+          try {
+            console.log("Desconectando peer...");
+            
+            activeConnectionsRef.current.forEach((conn) => {
+              try {
+                conn.close();
+              } catch (e) {
+                console.error("Erro ao fechar conexão:", e);
+              }
+            });
+            
+            activeConnectionsRef.current.clear();
+            setConnections([]);
+            
+            peerInstance.current.destroy();
+            peerInstance.current = null;
+            
+            setConnectionStatus('desconectado');
+            
+            setStats({
+              messagesReceived: 0,
+              messagesDistributed: 0,
+              activeConnections: 0
+            });
+            
+            console.log("Peer desconectado com sucesso");
+          } catch (err) {
+            console.error("Erro ao desconectar peer:", err);
+          }
+        }
+      };
+
+      const setupPeer = () => {
+        if (!peerId) return;
+        intentionalDisconnectRef.current = false;
+        setLastError('');
+
+        console.log("Configurando distribuidor com ID:", peerId);
+        setConnectionStatus('conectando');
+        
+        if (peerInstance.current) {
+          try {
+            peerInstance.current.destroy();
+          } catch (err) {
+            console.error("Erro ao destruir instância anterior:", err);
+          }
+        }
+        
+        const peer = new Peer(peerId, {
+          host: '0.peerjs.com',
+          port: 443,
+          secure: true,
+          config: {
+            iceServers: [
+              { urls: 'stun:stun.l.google.com:19302' },
+              { urls: 'stun:stun1.l.google.com:19302' }
+            ]
+          },
+          debug: 0
+        });
+
+        peer.on('open', (id) => {
+          console.log("Distribuidor conectado com ID:", id);
+          setConnectionStatus('conectado');
+        });
+
+        peer.on('connection', (conn) => {
+          setupConnection(conn);
+        });
+
+        peer.on('call', (call) => {
+          // O servidor nao atende chamadas de voz/video: recusa na hora em
+          // vez de deixar quem ligou pendurado.
+          try { call.close(); } catch (e) { /* noop */ }
+          setMessages(prev => [...prev.slice(-199), {
+            id: Date.now() + Math.random().toString(36).substring(7),
+            text: 'Chamada de voz/vídeo recusada (o servidor só redistribui mensagens e arquivos).',
+            sender: 'servidor',
+            timestamp: new Date().toISOString(),
+            source: (call && call.peer) || '?'
+          }]);
+        });
+
+        peer.on('error', (err) => {
+          console.error("Erro no peer:", err && err.type);
+          setConnectionStatus('erro');
+          setLastError(err && err.type === 'unavailable-id'
+            ? 'Este ID já está em uso em outra sessão. Feche a outra sessão ou troque o ID.'
+            : 'Erro de conexão: ' + ((err && err.type) || 'desconhecido'));
+        });
+
+        peer.on('disconnected', () => {
+          setConnectionStatus('desconectado');
+          if (!intentionalDisconnectRef.current && peerInstance.current === peer && !peer.destroyed) {
+            if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
+            reconnectTimerRef.current = setTimeout(() => {
+              try { peer.reconnect(); } catch (e) { /* proximo disconnected tenta de novo */ }
+            }, 3000);
+          }
+        });
+
+        peerInstance.current = peer;
+      };
+
+      const handleIdChange = (newId) => {
+        disconnectPeer();
+      };
+
+      const handleIncomingData = (data, sourceConn) => {
+        if (!data || typeof data !== 'object' || Array.isArray(data)) return;
+        if (data.type === 'ping') {
+          try { sourceConn.send({ type: 'pong' }); } catch (e) { /* canal morto */ }
+          return;
+        }
+        if (data.type === 'pong') return;
+        // Rate-limit por conexao: flood nao e amplificado para o grupo.
+        const nowMs = Date.now();
+        let bucket = rateRef.current.get(sourceConn.peer);
+        if (!bucket || nowMs - bucket.windowStart > 10000) {
+          bucket = { windowStart: nowMs, count: 0 };
+          rateRef.current.set(sourceConn.peer, bucket);
+        }
+        bucket.count += 1;
+        if (bucket.count > 600) return;
+
+        if (data.type === 'message') {
+          if (typeof data.text !== 'string' || !data.text) return;
+          const senderName = typeof data.senderName === 'string' && data.senderName
+            ? data.senderName.slice(0, 60) : sourceConn.peer;
+          const modifiedData = {
+            type: 'message',
+            id: typeof data.id === 'string' && data.id.length <= 160 ? data.id : undefined,
+            senderName,
+            text: (senderName + ': ' + data.text).slice(0, 4000),
+            time: typeof data.time === 'string' && /^\d{1,2}:\d{2}(:\d{2})?$/.test(data.time) ? data.time : undefined,
+            timestamp: typeof data.timestamp === 'number' && Number.isFinite(data.timestamp) ? data.timestamp : Date.now(),
+            direct: true
+          };
+          setStats(prev => ({ ...prev, messagesReceived: prev.messagesReceived + 1 }));
+          setMessages(prev => [...prev.slice(-199), {
+            id: Date.now() + Math.random().toString(36).substring(7),
+            text: modifiedData.text,
+            sender: senderName,
+            timestamp: new Date().toISOString(),
+            source: sourceConn.peer
+          }]);
+          distributeMessage(modifiedData, sourceConn.peer);
+        }
+        else if (data.type === 'file-start' || data.type === 'audio-start') {
+          const sizeKey = data.type === 'file-start' ? 'fileSize' : 'audioSize';
+          const idKey = data.type === 'file-start' ? 'fileId' : 'audioId';
+          const size = Number(data[sizeKey]);
+          if (!data[idKey] || String(data[idKey]).length > 160 ||
+              !Number.isSafeInteger(size) || size < 0 || size > 200 * 1024 * 1024) return;
+          setStats(prev => ({ ...prev, messagesReceived: prev.messagesReceived + 1 }));
+          distributeMessage(data, sourceConn.peer);
+        }
+        else if (data.type === 'file-chunk' || data.type === 'audio-chunk') {
+          const chunk = data.chunk;
+          const len = chunk && (chunk.byteLength !== undefined ? chunk.byteLength : chunk.length);
+          if (!len || len > 64 * 1024 || !Number.isInteger(Number(data.offset)) || Number(data.offset) < 0) return;
+          distributeMessage(data, sourceConn.peer);
+        }
+        else if (data.type === 'transfer-cancel') {
+          if (!data.id || String(data.id).length > 160) return;
+          distributeMessage({ type: 'transfer-cancel', id: String(data.id) }, sourceConn.peer);
+        }
+      };
+
+      const distributeMessage = (data, sourceId) => {
+        let distributionCount = 0;
+        activeConnectionsRef.current.forEach((conn, peerId) => {
+          if (peerId !== sourceId) {
+            try {
+              conn.send(data);
+              distributionCount++;
+            } catch (err) { /* conexao morta: o close limpa */ }
+          }
+        });
+        if (distributionCount > 0) {
+          setStats(prev => ({ ...prev, messagesDistributed: prev.messagesDistributed + distributionCount }));
+        }
+      };
+
+      const setupConnection = (conn) => {
+        conn.on('open', () => {
+          const previous = activeConnectionsRef.current.get(conn.peer);
+          if (previous && previous !== conn) {
+            try { previous.close(); } catch (e) { /* noop */ }
+          }
+          activeConnectionsRef.current.set(conn.peer, conn);
+          setConnections(Array.from(activeConnectionsRef.current.keys()));
+          setStats(prev => ({ ...prev, activeConnections: activeConnectionsRef.current.size }));
+          if (pureServerModeRef.current) {
+            try {
+              conn.send({
+                type: 'server-info',
+                isServer: true,
+                message: 'Connected to K10 server in pure server mode'
+              });
+            } catch (err) { /* canal morto */ }
+          }
+        });
+
+        conn.on('data', (data) => {
+          handleIncomingData(data, conn);
+        });
+
+        conn.on('close', () => {
+          // So remove se for ESTA conexao: o close da antiga nao pode apagar
+          // uma reconexao nova do mesmo peer.
+          if (activeConnectionsRef.current.get(conn.peer) === conn) {
+            activeConnectionsRef.current.delete(conn.peer);
+            setConnections(Array.from(activeConnectionsRef.current.keys()));
+            setStats(prev => ({ ...prev, activeConnections: activeConnectionsRef.current.size }));
+          }
+        });
+
+        conn.on('error', (err) => {
+          console.error("Erro na conexão com", conn.peer, err && err.type);
+        });
+      };
+
+      return (
+        <div>
+          <h1>Servidor K10</h1>
+          <p>O ID tem 6 caracteres, no mesmo alfabeto dos chats:</p>
+          <p>Letras maiúsculas (sem I, L e O) e números de 2 a 9.</p>
+          <p><strong>Aviso:</strong> esta é uma sala de grupo: quem souber o ID pode entrar, ler o que for redistribuído e enviar mensagens. Não compartilhe o ID publicamente nem envie dados sensíveis.</p>
+          {lastError && <p role="alert" style={{ color: '#b3261e' }}>{lastError}</p>}
+          <div className="peer-id-container">
+            <div>
+              <span 
+                className={`status-indicator status-${
+                  connectionStatus === 'conectado' ? 'online' : 
+                  connectionStatus === 'conectando' ? 'connecting' : 'offline'
+                }`}
+              ></span>
+              Status: {connectionStatus}
+              <button onClick={toggleConnection}>
+                {connectionStatus === 'conectado' || connectionStatus === 'conectando' ? 'Desconectar' : 'Conectar'}
+              </button>
+            </div>
+          </div>
+          
+          <IdBackupTools 
+            peerId={peerId} 
+            setPeerId={setPeerId} 
+            onSaveId={handleIdChange} 
+            isConnected={connectionStatus === 'conectado' || connectionStatus === 'conectando'}
+          />
+          
+          {/* New component for controlling server mode */}
+          <div className="server-mode-container">
+            <strong>Pure Server Mode:</strong>
+            <input 
+              type="checkbox" 
+              checked={pureServerMode} 
+              onChange={(e) => {
+                setPureServerMode(e.target.checked);
+                pureServerModeRef.current = e.target.checked;
+                if (connectionStatus === 'conectado') {
+                  disconnectPeer();
+                  setTimeout(setupPeer, 500);
+                }
+              }}
+              id="serverModeCheckbox"
+            />
+            <label htmlFor="serverModeCheckbox">
+              Enable pure server mode (prevents clients from connecting to each other)
+            </label>
+          </div>
+          
+          <div className="distribution-stats">
+            <h3>Distribution Statistics</h3>
+            <p>Messages received: {stats.messagesReceived}</p>
+            <p>Distributed messages: {stats.messagesDistributed}</p>
+            <p>Active connections: {stats.activeConnections}</p>
+          </div>
+          
+          <div className="connected-peers">
+            <h3>Active Connections ({connections.length})</h3>
+            {connections.length === 0 ? (
+              <p>No active connections</p>
+            ) : (
+              <div>
+                {connections.map((peerId, index) => (
+                 <div key={index} className="peer-item">
+                    <span className="status-indicator status-online"></span>
+                    {peerId}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div style={{ marginTop: '20px' }}>
+            <h3>Messages</h3>
+            <div style={{ maxHeight: '300px', overflowY: 'auto', border: '1px solid #ddd', padding: '10px' }}>
+              {messages.length === 0 ? (
+                <p>Nenhuma mensagem recebida</p>
+              ) : (
+                <div>
+                  {messages.map((msg, index) => (
+                    <div key={index} className={`message other`}>
+                      <div>{msg.text}</div>
+                      <div className="message-source">
+                        Origem: {msg.source} | {new Date(msg.timestamp).toLocaleTimeString()}
+                      </div>
+                    </div>
+                  ))}
+                  <div ref={messagesEndRef} />
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    class ErrorBoundary extends React.Component {
+      state = { error: null };
+      static getDerivedStateFromError(error) { return { error }; }
+      render() {
+        if (this.state.error) {
+          return (
+            <div style={{ fontFamily: 'Arial, sans-serif', padding: '24px' }}>
+              <h1>Erro no servidor K10</h1>
+              <p>{this.state.error && this.state.error.message ? this.state.error.message : String(this.state.error)}</p>
+              <button onClick={() => window.location.reload()}>Tentar novamente</button>
+            </div>
+          );
+        }
+        return this.props.children;
+      }
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      <ErrorBoundary>
+        <DistributorApp />
+      </ErrorBoundary>
+    );
+  </script>
+</head>
+<body>
+  <div id="root"></div>
+  <div id="cdn-fallback" hidden style="max-width:560px;margin:40px auto;padding:24px;font-family:Arial,sans-serif;text-align:center;background:#fff;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.12)">
+    <h1>Servidor K10</h1>
+    <p>Não foi possível carregar o aplicativo. As bibliotecas são baixadas de um CDN (cdnjs) e a conexão pode ter falhado ou sido bloqueada pela rede.</p>
+    <p>Verifique sua conexão com a internet e <button type="button" onclick="window.location.reload()">recarregue a página</button>.</p>
+  </div>
+  <noscript><p style="text-align:center;font-family:Arial,sans-serif">O Chat K10 precisa de JavaScript ativado para funcionar.</p></noscript>
+  <script>
+    // Fallback sem CDN: se o React não montar em alguns segundos, avisa em
+    // vez de deixar uma tela branca silenciosa. Some assim que o app monta.
+    (function () {
+      var tries = 0;
+      var iv = setInterval(function () {
+        var root = document.getElementById('root');
+        var fb = document.getElementById('cdn-fallback');
+        if (!root || !fb) { clearInterval(iv); return; }
+        if (root.childElementCount > 0) { fb.hidden = true; clearInterval(iv); return; }
+        tries += 1;
+        if (tries >= 10) fb.hidden = false;
+        if (tries >= 120) clearInterval(iv);
+      }, 500);
+    })();
+  </script>
+</body>
+</html>
