@@ -1813,7 +1813,8 @@
       setSelectedContact,
       connectToPeer,
       notify,
-      pendingPeers
+      pendingPeers,
+      visiblePeers
     }) => {
       const messagesEndRef = useRef(null);
       const emojiPanelRef = useRef(null);
@@ -1822,7 +1823,10 @@
       const conversationPeers = useMemo(() => {
         const list = [];
         const seen = {};
+        const visible = new Set(visiblePeers || []);
+        if (selectedContact) visible.add(selectedContact);
         connections.forEach((conn) => {
+          if (!visible.has(conn.peer)) return;
           if (!conn.peer || seen[conn.peer]) {
             if (seen[conn.peer] && conn.open) {
               const entry = list.find((x) => x.peer === conn.peer);
@@ -1834,7 +1838,7 @@
           list.push({ peer: conn.peer, open: !!conn.open });
         });
         (pendingPeers || []).forEach((pid) => {
-          if (!seen[pid]) {
+          if (visible.has(pid) && !seen[pid]) {
             seen[pid] = true;
             list.push({ peer: pid, open: false, pending: true });
           }
@@ -1845,7 +1849,7 @@
         const historyLatest = {};
         (messages || []).forEach((msg) => {
           const peer = msg.sender === 'you' ? msg.recipient : msg.sender;
-          if (!peer || peer === 'you' || seen[peer]) return;
+          if (!peer || peer === 'you' || seen[peer] || !visible.has(peer)) return;
           const ts = typeof msg.timestamp === 'number' ? msg.timestamp : 0;
           if (!(peer in historyLatest) || ts > historyLatest[peer]) historyLatest[peer] = ts;
         });
@@ -1853,7 +1857,7 @@
           .sort((a, b) => historyLatest[b] - historyLatest[a])
           .forEach((peer) => list.push({ peer, open: false, history: true }));
         return list;
-      }, [connections, pendingPeers, messages]);
+      }, [connections, pendingPeers, messages, visiblePeers, selectedContact]);
 
       const targetConnected =
         !!selectedContact && connections.some((c) => c.peer === selectedContact && c.open);
@@ -2752,6 +2756,11 @@
       const [isPeerInitialized, setIsPeerInitialized] = useState(false);
       const [peerEpoch, setPeerEpoch] = useState(0);
       const [pendingPeers, setPendingPeers] = useState([]);
+      const [visiblePeers, setVisiblePeers] = useState([]);
+      const markConversationVisible = (pid) => {
+        if (!pid) return;
+        setVisiblePeers((prev) => (prev.some((p) => p === pid) ? prev : [...prev, pid]));
+      };
       const [darkMode, setDarkMode] = useState(() => {
         const value = appStorage.getItem(K.darkMode);
         if (value === undefined) { storageOkRef.current = false; return false; }
@@ -3022,6 +3031,7 @@
         // Rate-limit por peer (texto e inicio de transferencia): flood nao
         // pode travar a aba nem expulsar o historico legitimo.
         if (data.type === 'message' || data.type === 'file-start' || data.type === 'audio-start') {
+          markConversationVisible(fromPeer);
           const nowMs = Date.now();
           let bucket = incomingRateRef.current.get(fromPeer);
           if (!bucket || nowMs - bucket.windowStart > 10000) {
@@ -3376,6 +3386,7 @@
       };
 
       const handleIncomingCall = (call) => {
+        if (call && call.peer) markConversationVisible(call.peer);
         const callType = call && call.metadata && call.metadata.type === 'video' ? 'video' : 'voice';
         const callerId = call && call.peer;
         console.log('PeerJS: chamada recebida', callType, 'de', callerId);
@@ -3725,6 +3736,7 @@
       const connectToPeer = (targetId, options) => {
         const auto = !!(options && options.auto);
         const clean = String(targetId || '').trim().toUpperCase();
+        if (!auto && isValidPeerIdFormat(clean)) markConversationVisible(clean);
         if (!isValidPeerIdFormat(clean)) {
           if (!auto) notify('ID inválido para conexão.', 'error');
           return false;
@@ -3892,6 +3904,7 @@
         endCall(contactPeerId, 'voice');
         endCall(contactPeerId, 'video');
         setSelectedContact((prev) => (prev === contactPeerId ? null : prev));
+        setVisiblePeers((prev) => prev.filter((pid) => pid !== contactPeerId));
         notify('Contato removido e conversa desconectada. O histórico salvo foi mantido.', 'info');
       };
 
@@ -3957,6 +3970,7 @@
       };
 
       const startVoiceCall = async (peerIdToCall) => {
+        markConversationVisible(peerIdToCall);
         if (serverPeersRef.current.has(peerIdToCall)) {
           notify('O servidor de grupos não aceita chamadas. Ligue direto para o contato.', 'error');
           return;
@@ -4009,6 +4023,7 @@
       };
 
       const toggleVideoCall = async (peerIdToCall) => {
+        markConversationVisible(peerIdToCall);
         if (serverPeersRef.current.has(peerIdToCall)) {
           notify('O servidor de grupos não aceita chamadas. Ligue direto para o contato.', 'error');
           return;
@@ -4397,6 +4412,7 @@
               connectToPeer={connectToPeer}
               notify={notify}
               pendingPeers={pendingPeers}
+              visiblePeers={visiblePeers}
             />
           )}
 
