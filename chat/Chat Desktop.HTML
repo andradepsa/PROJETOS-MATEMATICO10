@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Chat K10 — Login Google</title>
 <meta name="robots" content="noindex,follow">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" integrity="sha384-3B6NwesSXE7YJlcLI9RpRqGf2p/EgVH8BgoKTaUrmKNDkHPStTQ3EyoYjCGXaOTS" crossorigin="anonymous">
   <style>
     * { box-sizing: border-box; }
-    :focus-visible { outline: 3px solid #ffbf47; outline-offset: 2px; }
+    :focus-visible { outline: 3px solid #005fcc; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
     .sync-banner { display:flex; gap:10px; align-items:center; flex-wrap:wrap; background:#fff3cd; color:#664d03; border:1px solid #ffecb5; border-radius:5px; padding:10px 14px; margin-bottom:20px; font-size:14px; }
     .sync-banner button { background:#664d03; color:#fff; border:none; border-radius:4px; padding:6px 12px; cursor:pointer; }
     body {
@@ -334,7 +335,6 @@
       padding: 8px 40px 8px 40px;
       border: 1px solid #ddd;
       border-radius: 20px;
-      outline: none;
       min-width: 0;
     }
     .message-input:disabled {
@@ -972,10 +972,10 @@
     })();
   </script>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.1/peerjs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" integrity="sha384-tMH8h3BGESGckSAVGZ82T9n90ztNXxvdwvdM6UoR56cYcf+0iGXBliJ29D+wZ/x8" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" integrity="sha384-bm7MnzvK++ykSwVJ2tynSE5TRdN+xL418osEVF2DE/L/gfWHj91J2Sphe582B1Bh" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js" integrity="sha384-1qlE7MZPM2pHD/pBZCU/yB8UCP52RYL8bge/qNdfNBCWToySp8/M+JL2waXU4hjJ" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.1/peerjs.min.js" integrity="sha384-qOF1Ybxd53PR4BTaDzAk+eXLDARxOKQYQpXPqbJu/xkJWLIDDfP/ZusfTctQyNs+" crossorigin="anonymous"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 
   <script type="text/babel">
@@ -1212,7 +1212,7 @@
     // Nome de arquivo vindo do peer: sem separadores de caminho nem
     // caracteres de controle (evita confusão ao salvar e nomes disfarçados).
     const sanitizeFileName = (name) => {
-      const clean = String(name || 'arquivo').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').trim().slice(0, 120);
+      const clean = String(name || 'arquivo').replace(/[\\/:*?"<>|\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '_').trim().replace(/[. ]+$/, '').slice(0, 120);
       return clean || 'arquivo';
     };
     const DANGEROUS_FILE_RE = /\.(exe|bat|cmd|com|scr|msi|html?|js|mjs|jar|apk|sh|ps1|vbs|svg)$/i;
@@ -1970,8 +1970,13 @@
       };
 
       useEffect(() => {
-        if (messagesEndRef.current) {
-          messagesEndRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        const end = messagesEndRef.current;
+        const box = end && end.parentElement;
+        if (!end || !box) return;
+        const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 220;
+        const last = filteredMessages[filteredMessages.length - 1];
+        if (nearBottom || (last && last.sender === 'you')) {
+          end.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
       }, [filteredMessages]);
 
@@ -2058,7 +2063,7 @@
         if (msg.receiving || msg.sending) {
           return (
             <div className="progress-container">
-              <div className="progress-bar">
+              <div className="progress-bar" role="progressbar" aria-label="Progresso da transferência" aria-valuemin={0} aria-valuemax={100} aria-valuenow={msg.progress || 0}>
                 <div className="progress" style={{ width: (msg.progress || 0) + '%' }}></div>
               </div>
             </div>
@@ -2092,7 +2097,8 @@
                       onClick={() => setSelectedContact(item.peer)}
                       tabIndex={0}
                       role="button"
-                      aria-label={'Abrir conversa com ' + getContactName(item.peer)}
+                      aria-label={'Abrir conversa com ' + getContactName(item.peer) + (isSelected ? ' (selecionada)' : '')}
+                      aria-current={isSelected ? 'true' : undefined}
                       onKeyDown={(e) => {
                         if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('button')) {
                           e.preventDefault();
@@ -2219,7 +2225,7 @@
                       data-testid="message-bubble"
                     >
                       <div className="chat-user-bubble">
-                        {msg.sender === 'you' ? (userName || 'Você') : getContactName(msg.sender)}
+                        {msg.sender === 'you' ? (userName || 'Você') : (msg.senderName || getContactName(msg.sender))}
                       </div>
                       {msg.type === 'text' ? (
                         <div>{renderTextWithLinks(msg.text)}</div>
@@ -2404,11 +2410,13 @@
     const loadGoogleAgenda = async () => {
       const q = encodeURIComponent("name='" + GOOGLE_AGENDA_FILE + "' and trashed=false");
       const result = await googleApi('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=' + q + '&pageSize=10&fields=files(id,name,modifiedTime)');
-      const file = (result.files || [])[0];
+      const file = (result.files || []).slice().sort((a,b) => String(b.modifiedTime||'').localeCompare(String(a.modifiedTime||'')))[0];
       if (!file) return null;
       googleAgendaFileId = file.id;
-      const data = await googleApi('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(file.id) + '?alt=media');
-      return data && typeof data === 'object' ? data : null;
+      let data = null;
+      try { data = await googleApi('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(file.id) + '?alt=media'); }
+      catch (err) { return null; } // arquivo vazio/corrompido = sem agenda, reutiliza o mesmo arquivo
+      return data && typeof data === 'object' && !Array.isArray(data) ? data : null;
     };
 
     const saveGoogleAgendaNow = async (payload) => {
@@ -2457,13 +2465,16 @@
         if (!profile || !profile.sub) throw new Error('Não foi possível identificar sua Conta Google.');
         googleAccount = profile;
         setAccount(profile);
-        APP_STORAGE.setItem(GOOGLE_SESSION_KEY, '1');
-        APP_STORAGE.setItem(GOOGLE_EMAIL_KEY, profile.email || '');
-        try {
-          window.localStorage.setItem(GOOGLE_SESSION_KEY, '1');
-          window.localStorage.setItem(GOOGLE_EMAIL_KEY, profile.email || '');
-        } catch (e) { /* noop */ }
+        const markSession = () => {
+          APP_STORAGE.setItem(GOOGLE_SESSION_KEY, '1');
+          APP_STORAGE.setItem(GOOGLE_EMAIL_KEY, profile.email || '');
+          try {
+            window.localStorage.setItem(GOOGLE_SESSION_KEY, '1');
+            window.localStorage.setItem(GOOGLE_EMAIL_KEY, profile.email || '');
+          } catch (e) { /* noop */ }
+        };
         if (!IS_PRIMARY_TAB) {
+          markSession();
           // Aba secundaria tem perfil proprio: nao carrega nem sobrescreve
           // a agenda/identidade do perfil principal.
           setReady(true);
@@ -2486,13 +2497,20 @@
         const permanentId = agenda && isValidPeerIdFormat(agenda.permanentId) ? agenda.permanentId : (isValidPeerIdFormat(localId) ? localId : generateId());
         const displayName = (agenda && typeof agenda.userName === 'string' && agenda.userName.trim()) || (typeof localName === 'string' && localName.trim()) || profile.name || profile.given_name || '';
         const sourceContacts = agenda && Array.isArray(agenda.contacts) ? agenda.contacts : localContacts;
-        const contacts = sourceContacts.filter(c => c && typeof c.name === 'string' && typeof c.peerId === 'string' && isValidPeerIdFormat(c.peerId));
+        const seenContacts = new Set();
+        const contacts = sourceContacts
+          .filter(c => c && typeof c.name === 'string' && typeof c.peerId === 'string' && isValidPeerIdFormat(c.peerId) && c.peerId !== permanentId && !seenContacts.has(c.peerId) && seenContacts.add(c.peerId))
+          .slice(0, 500)
+          .map(c => ({ name: c.name.slice(0, MAX_NAME_LEN), peerId: c.peerId }));
         // Preparar o perfil antes de montar React/PeerJS evita gerar um ID novo.
         APP_STORAGE.setItem(K.id, permanentId);
         APP_STORAGE.setItem(K.userName, displayName);
         APP_STORAGE.setItem(K.contacts, JSON.stringify(contacts));
         await saveGoogleAgenda({ version: 1, permanentId, userName: displayName, contacts, updatedAt: new Date().toISOString() });
-        if (previousSub && previousSub !== profile.sub && ready) {
+        markSession();
+        const profileChanged = localId !== permanentId || (localName || '') !== displayName ||
+          JSON.stringify(localContacts) !== JSON.stringify(contacts);
+        if (ready && ((previousSub && previousSub !== profile.sub) || profileChanged)) {
           // Outra conta entrou com o App ja montado: recarrega para nao
           // misturar estado/PeerJS/sync da conta anterior com a nova.
           window.location.reload();
@@ -2589,12 +2607,12 @@
             <div style={{fontSize:'42px',marginBottom:'12px'}}>💬</div>
             <h1>Chat K10</h1>
             <p>Entre com sua Conta Google para carregar seu nome, seu ID e sua agenda privada de contatos.</p>
-            <button className="google-auth-button" onClick={login} disabled={busy}>
+            <button className="google-auth-button" onClick={login} disabled={busy} aria-busy={busy}>
               {busy ? 'Conectando ao Google…' : 'Entrar com Google'}
             </button>
             {(account || hasSavedSession) && <div className="google-account-line">Conta: {(account && account.email) || APP_STORAGE.getItem(GOOGLE_EMAIL_KEY) || (() => { try { return window.localStorage.getItem(GOOGLE_EMAIL_KEY) || ''; } catch (e) { return ''; } })()}</div>}
-            {error && <p className="google-auth-error">{error}</p>}
-            {silentStatus && <p style={{fontSize:'12px',color:'#5f6368'}}>{silentStatus}</p>}
+            {error && <p className="google-auth-error" role="alert">{error}</p>}
+            {silentStatus && <p role="status" style={{fontSize:'12px',color:'#5f6368'}}>{silentStatus}</p>}
             <p style={{fontSize:'12px',marginTop:'20px'}}>Somente a agenda é sincronizada no Google Drive. Mensagens e mídias permanecem neste dispositivo e nas conexões P2P.</p>
           </div>
         </div>
@@ -2776,7 +2794,7 @@
       const markPending = (pid, silent) => {
         if (silent) silentPendingRef.current.add(pid);
         else silentPendingRef.current.delete(pid);
-        setPendingPeers((prev) => (prev.some((p) => p === pid) ? prev : [...prev, pid]));
+        if (!silent) setPendingPeers((prev) => (prev.some((p) => p === pid) ? prev : [...prev, pid]));
         clearTimeout(pendingTimersRef.current[pid]);
         pendingTimersRef.current[pid] = setTimeout(() => {
           setPendingPeers((prev) => prev.filter((p) => p !== pid));
@@ -2884,12 +2902,15 @@
 
       // ---- Transferências (arquivos e áudios) ----
       const coerceChunk = (raw) => {
-        if (raw instanceof ArrayBuffer) return new Uint8Array(raw);
+        if (raw instanceof ArrayBuffer) return raw.byteLength <= CHUNK_SIZE ? new Uint8Array(raw) : null;
         if (raw && ArrayBuffer.isView(raw)) {
-          return new Uint8Array(raw.buffer, raw.byteOffset, raw.byteLength);
+          return raw.byteLength <= CHUNK_SIZE ? new Uint8Array(raw.buffer, raw.byteOffset, raw.byteLength) : null;
         }
-        if (Array.isArray(raw)) return new Uint8Array(raw);
-        if (raw && typeof raw === 'object') return new Uint8Array(Object.values(raw));
+        if (Array.isArray(raw)) return raw.length <= CHUNK_SIZE ? new Uint8Array(raw) : null;
+        if (raw && typeof raw === 'object') {
+          const keys = Object.keys(raw);
+          return keys.length <= CHUNK_SIZE ? new Uint8Array(Object.values(raw)) : null;
+        }
         return null;
       };
 
@@ -2909,13 +2930,7 @@
         if (!pending) return;
         // Só finaliza quando os intervalos recebidos cobrem exatamente o
         // arquivo (chunk repetido/sobreposto nao conta duas vezes).
-        let cursor = 0;
-        const ranges = (pending.ranges || []).slice().sort((a, b) => a.start - b.start);
-        for (const range of ranges) {
-          if (range.start !== cursor) return;
-          cursor = range.end;
-        }
-        if (cursor !== pending.totalSize) return;
+        if (pending.receivedBytes !== pending.totalSize) return;
         delete pendingFiles.current[transferId];
         pendingTransferBytesRef.current = Math.max(0, pendingTransferBytesRef.current - pending.totalSize);
         const blob = new Blob(pending.chunks ? [pending.chunks] : [], { type: pending.fileType || 'application/octet-stream' });
@@ -2996,9 +3011,12 @@
           return;
         }
         if (data.type === 'call-rejected') {
+          if (!activeCallsRef.current.some((c) => c.peerId === fromPeer)) return;
           endCall(fromPeer, 'voice');
           endCall(fromPeer, 'video');
-          notify('O servidor de grupos não aceita chamadas. Ligue direto para o contato.', 'error');
+          notify(serverPeersRef.current.has(fromPeer)
+            ? 'O servidor de grupos não aceita chamadas. Ligue direto para o contato.'
+            : getContactName(fromPeer) + ' recusou a chamada.', 'error');
           return;
         }
         // Rate-limit por peer (texto e inicio de transferencia): flood nao
@@ -3025,7 +3043,7 @@
           ? data.timestamp : nowTs;
         const messageTime = typeof data.time === 'string' && /^\d{1,2}:\d{2}(:\d{2})?$/.test(data.time)
           ? data.time : formatTime(new Date(ts));
-        const id = typeof data.id === 'string' && data.id && data.id.length <= 160 ? data.id : makeMsgId();
+        const id = fromPeer + ':' + (typeof data.id === 'string' && data.id && data.id.length <= 160 ? data.id : makeMsgId());
         const base = {
           id,
           sender: fromPeer,
@@ -3059,11 +3077,21 @@
           const MAX_PENDING_TRANSFER_BYTES = 220 * 1024 * 1024;
           if (pendingFiles.current[transferId] || activeTransferCount >= MAX_ACTIVE_TRANSFERS || pendingTransferBytesRef.current + size > MAX_PENDING_TRANSFER_BYTES) {
             notify('Limite de transferências simultâneas ou de memória atingido. Tente novamente depois.', 'error');
+            const rejectConn = connectionsRef.current.find((c) => c.peer === fromPeer && c.open);
+            if (rejectConn) { try { rejectConn.send({ type: 'transfer-rejected', id: transferId }); } catch (err) { /* canal morto */ } }
             return;
           }
           const cleanName = isFile ? sanitizeFileName(data.fileName) : 'Mensagem de voz';
           if (isFile && DANGEROUS_FILE_RE.test(cleanName)) {
             notify('Arquivo recebido com extensão potencialmente perigosa: ' + cleanName, 'error');
+          }
+          let allocatedChunks = null;
+          try { allocatedChunks = size > 0 ? new Uint8Array(size) : null; }
+          catch (err) {
+            notify('Memória insuficiente para receber esta transferência.', 'error');
+            const rejectConn = connectionsRef.current.find((c) => c.peer === fromPeer && c.open);
+            if (rejectConn) { try { rejectConn.send({ type: 'transfer-rejected', id: transferId }); } catch (e) { /* canal morto */ } }
+            return;
           }
           pendingTransferBytesRef.current += size;
           pendingFiles.current[transferId] = {
@@ -3071,9 +3099,10 @@
             fileType: isFile
               ? safeFileType(data.fileType, cleanName, 'application/octet-stream')
               : (typeof data.fileType === 'string' && /^audio\/[\w.+-]+$/.test(data.fileType) ? data.fileType : 'audio/webm'),
-            chunks: size > 0 ? new Uint8Array(size) : null,
+            chunks: allocatedChunks,
             receivedBytes: 0,
             ranges: [],
+            chunkIndexes: new Set(),
             ownerPeer: fromPeer,
             totalSize: size,
             lastActivity: Date.now(),
@@ -3099,14 +3128,16 @@
             !chunk || chunk.length === 0 || chunk.length > CHUNK_SIZE ||
             !Number.isInteger(offset) || offset < 0 ||
             offset + chunk.length > pending.totalSize ||
-            pending.ranges.some((r) => offset < r.end && offset + chunk.length > r.start)
+            offset % CHUNK_SIZE !== 0 ||
+            (chunk.length !== CHUNK_SIZE && offset + chunk.length !== pending.totalSize) ||
+            pending.chunkIndexes.has(offset / CHUNK_SIZE)
           ) {
             dropPendingTransfer(transferId);
             markTransferFailed(transferId, 'Dados recebidos corrompidos na transferência.');
             return;
           }
           pending.chunks.set(chunk, offset);
-          pending.ranges.push({ start: offset, end: offset + chunk.length });
+          pending.chunkIndexes.add(offset / CHUNK_SIZE);
           pending.receivedBytes += chunk.length;
           pending.lastActivity = Date.now();
           const progress = pending.totalSize > 0
@@ -3117,6 +3148,9 @@
             setMessages((prev) => prev.map((m) => (m.id === pending.messageId ? { ...m, progress } : m)));
           }
           if (pending.receivedBytes === pending.totalSize) finalizeTransfer(transferId);
+          return;
+        } else if (data.type === 'transfer-rejected') {
+          markTransferFailed(String(data.id || ''), 'O destinatário recusou a transferência por limite de memória/simultâneas.');
           return;
         } else if (data.type === 'transfer-cancel') {
           const transferId = String(data.id || '');
@@ -3129,7 +3163,7 @@
 
         if (messageToAdd) {
           setMessages((prev) =>
-            prev.some((m) => m.id === messageToAdd.id) ? prev : [...prev, messageToAdd]
+            prev.some((m) => m.id === messageToAdd.id) ? prev : [...prev, messageToAdd].slice(-3000)
           );
         }
       };
@@ -3342,7 +3376,7 @@
       };
 
       const handleIncomingCall = (call) => {
-        const callType = call && call.metadata && call.metadata.type === 'voice' ? 'voice' : 'video';
+        const callType = call && call.metadata && call.metadata.type === 'video' ? 'video' : 'voice';
         const callerId = call && call.peer;
         console.log('PeerJS: chamada recebida', callType, 'de', callerId);
         if (!call || !callerId) {
@@ -3359,9 +3393,15 @@
           }
           return;
         }
-        if (activeCallsRef.current.some((c) => c.peerId === callerId && c.type === callType)) {
-          try { call.close(); } catch (err) { /* noop */ }
-          return;
+        const simultaneous = activeCallsRef.current.find((c) => c.peerId === callerId && c.type === callType);
+        if (simultaneous) {
+          // Os dois ligaram juntos: o menor ID mantem a chamada de saida;
+          // o outro encerra a sua e atende a recebida normalmente.
+          if (String(peerIdRef.current) < String(callerId)) {
+            try { call.close(); } catch (err) { /* noop */ }
+            return;
+          }
+          endCall(callerId, callType);
         }
         const entry = { call, peerId: callerId, type: callType, status: 'ringing' };
         incomingCallRef.current = entry;
@@ -3390,6 +3430,8 @@
       const rejectIncomingCall = () => {
         const entry = incomingCallRef.current;
         if (!entry || entry.status !== 'ringing') return;
+        const conn = connectionsRef.current.find((c) => c.peer === entry.peerId && c.open);
+        if (conn) { try { conn.send({ type: 'call-rejected' }); } catch (err) { /* canal morto */ } }
         finishIncomingCall(entry, 'Chamada de ' + getContactName(entry.peerId) + ' recusada.', 'info', true);
       };
 
@@ -3447,11 +3489,12 @@
       };
 
       const removeConnection = (conn) => {
+        const wasEstablished = connectionsRef.current.some((c) => c === conn);
         const stillOpen = connectionsRef.current.some((c) => c !== conn && c.peer === conn.peer && c.open);
         sendQueuesRef.current.delete(conn);
         connHealthRef.current.delete(conn);
         setConnections((prev) => prev.filter((c) => c !== conn));
-        if (!stillOpen) {
+        if (wasEstablished && !stillOpen) {
           endCall(conn.peer, 'voice');
           endCall(conn.peer, 'video');
         }
@@ -3463,15 +3506,20 @@
           clearPending(conn.peer);
           if (pendingConnectionsRef.current.get(conn.peer) === conn) pendingConnectionsRef.current.delete(conn.peer);
           connHealthRef.current.set(conn, { lastPong: Date.now() });
-          setConnections((prev) => {
-            if (prev.some((c) => c === conn)) return prev;
-            return [...prev.filter((c) => c.peer !== conn.peer || c.open === false), conn];
+          connectionsRef.current.forEach((c) => {
+            if (c !== conn && c.peer === conn.peer && c.open) { try { c.close(); } catch (err) { /* noop */ } }
           });
+          setConnections((prev) => [...prev.filter((c) => c.peer !== conn.peer), conn]);
         });
         conn.on('data', (data) => {
           if (data && typeof data === 'object' && !Array.isArray(data)) {
             if (data.type === 'ping') {
-              try { conn.send({ type: 'pong' }); } catch (err) { /* canal morto */ }
+              const health = connHealthRef.current.get(conn) || { lastPong: Date.now(), lastPingReply: 0 };
+              if (Date.now() - (health.lastPingReply || 0) >= 1000) {
+                health.lastPingReply = Date.now();
+                connHealthRef.current.set(conn, health);
+                try { conn.send({ type: 'pong' }); } catch (err) { /* canal morto */ }
+              }
               return;
             }
             if (data.type === 'pong') {
@@ -3484,6 +3532,7 @@
         });
         conn.on('close', () => {
           console.log('PeerJS: conexão de dados fechada com', conn.peer);
+          clearPending(conn.peer);
           if (pendingConnectionsRef.current.get(conn.peer) === conn) pendingConnectionsRef.current.delete(conn.peer);
           connHealthRef.current.delete(conn);
           removeConnection(conn);
@@ -3537,12 +3586,13 @@
           setServerStatus('offline');
           const scheduleReconnect = () => {
             if (disposed || peer.destroyed) return;
-            if (reconnectAttemptsRef.current >= 8) {
-              notify('Não foi possível reconectar ao servidor de sinalização. Verifique sua conexão e recarregue a página.', 'error');
-              return;
-            }
             reconnectAttemptsRef.current += 1;
-            const delay = Math.min(30000, 1500 * Math.pow(2, reconnectAttemptsRef.current - 1));
+            if (reconnectAttemptsRef.current === 9) {
+              notify('Reconectando ao servidor de sinalização… continuará tentando.', 'info');
+            }
+            const delay = reconnectAttemptsRef.current > 8
+              ? 60000
+              : Math.min(30000, 1500 * Math.pow(2, reconnectAttemptsRef.current - 1));
             clearTimeout(reconnectTimerRef.current);
             reconnectTimerRef.current = setTimeout(() => {
               if (disposed || peer.destroyed) return;
@@ -3614,9 +3664,15 @@
           console.log('PeerJS: conexão de dados recebida de', conn.peer);
           const pendingOut = pendingConnectionsRef.current.get(conn.peer);
           if (pendingOut && pendingOut !== conn && !pendingOut.open) {
-            // Os dois lados conectaram ao mesmo tempo: mantem a de saida.
-            try { conn.close(); } catch (err) { /* noop */ }
-            return;
+            // Os dois lados conectaram ao mesmo tempo: o menor ID mantem a
+            // de saida; o outro aceita a de entrada e fecha a sua pendente.
+            if (String(peerId) < String(conn.peer)) {
+              try { conn.close(); } catch (err) { /* noop */ }
+              return;
+            }
+            pendingConnectionsRef.current.delete(conn.peer);
+            clearPending(conn.peer);
+            try { pendingOut.close(); } catch (err) { /* noop */ }
           }
           attachDataHandlers(conn);
         });
@@ -3687,7 +3743,11 @@
         }
         const pendingConnection = pendingConnectionsRef.current.get(clean);
         if (pendingConnection && (pendingConnection.open || pendingConnection._connecting)) {
-          if (!auto) setSelectedContact(clean);
+          if (!auto) {
+            silentPendingRef.current.delete(clean);
+            setPendingPeers((prev) => (prev.some((p) => p === clean) ? prev : [...prev, clean]));
+            setSelectedContact(clean);
+          }
           return true;
         }
         console.log('App: conectando ao peer', clean);
@@ -3740,6 +3800,7 @@
       // Status reflete a rede do navegador na hora (sem esperar o PeerJS).
       useEffect(() => {
         const onOffline = () => {
+          setIsPeerInitialized(false);
           setServerStatus('offline');
           notify('Sem conexão com a internet.', 'error');
         };
@@ -3749,9 +3810,11 @@
           if (peer && peer.disconnected && !peer.destroyed) {
             setServerStatus('connecting');
             try { peer.reconnect(); } catch (err) { /* backoff do disconnected cuida */ }
-          } else if (peer) {
+          } else if (peer && !peer.destroyed && !peer.disconnected) {
             setIsPeerInitialized(true);
             setServerStatus('online');
+          } else if (peer) {
+            setServerStatus('connecting');
           }
         };
         window.addEventListener('offline', onOffline);
