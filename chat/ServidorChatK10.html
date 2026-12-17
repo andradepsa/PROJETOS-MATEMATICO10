@@ -418,6 +418,10 @@
           // O servidor nao atende chamadas de voz/video: recusa na hora em
           // vez de deixar quem ligou pendurado.
           try { call.close(); } catch (e) { /* noop */ }
+          const callerConn = activeConnectionsRef.current.get(call && call.peer);
+          if (callerConn) {
+            try { callerConn.send({ type: 'call-rejected' }); } catch (e) { /* canal morto */ }
+          }
           setMessages(prev => [...prev.slice(-199), {
             id: Date.now() + Math.random().toString(36).substring(7),
             text: 'Chamada de voz/vídeo recusada (o servidor só redistribui mensagens e arquivos).',
@@ -460,6 +464,9 @@
         }
         if (data.type === 'pong') return;
         // Rate-limit por conexao: flood nao e amplificado para o grupo.
+        // Chunks de arquivo/audio nao entram: sao o corpo de uma
+        // transferencia ja aceita e descarta-los corrompe o arquivo.
+        if (data.type !== 'file-chunk' && data.type !== 'audio-chunk') {
         const nowMs = Date.now();
         let bucket = rateRef.current.get(sourceConn.peer);
         if (!bucket || nowMs - bucket.windowStart > 10000) {
@@ -468,6 +475,7 @@
         }
         bucket.count += 1;
         if (bucket.count > 600) return;
+        }
 
         if (data.type === 'message') {
           if (typeof data.text !== 'string' || !data.text) return;

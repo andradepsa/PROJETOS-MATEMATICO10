@@ -1745,6 +1745,38 @@
       "🪞", "🪟", "🪚", "🪤", "🪓"
     ])];
 
+    const AudioPlayer = ({ src }) => {
+      const audioRef = useRef(null);
+      const fixedRef = useRef(false);
+      const fixDuration = () => {
+        const el = audioRef.current;
+        if (!el || fixedRef.current) return;
+        if (!Number.isFinite(el.duration) || el.duration === 0) {
+          fixedRef.current = true;
+          try { el.currentTime = 1e101; } catch (err) { /* metadata indisponivel */ }
+        }
+      };
+      const restorePosition = () => {
+        const el = audioRef.current;
+        if (!el || !fixedRef.current) return;
+        if (Number.isFinite(el.duration) && el.duration > 0 && el.currentTime > el.duration) {
+          try { el.currentTime = 0; } catch (err) { /* noop */ }
+        }
+      };
+      return (
+        <audio
+          ref={audioRef}
+          controls
+          preload="metadata"
+          src={src}
+          className="audio-player"
+          data-testid="audio-player"
+          onLoadedMetadata={fixDuration}
+          onDurationChange={restorePosition}
+        ></audio>
+      );
+    };
+
     const UpdatedChatManager = ({
       connections,
       messages,
@@ -2205,7 +2237,7 @@
                       ) : msg.type === 'audio' ? (
                         <div>
                           {msg.audioData ? (
-                            <audio controls src={msg.audioData} className="audio-player" data-testid="audio-player"></audio>
+                            <AudioPlayer src={msg.audioData} />
                           ) : (
                             <span>
                               🔊 Áudio
@@ -2482,9 +2514,13 @@
       const incomingRateRef = useRef(new Map());
       const serverPeersRef = useRef(new Set());
       const quotaWarnedRef = useRef(false);
+      const autoReconnectAtRef = useRef(new Map());
+      const silentPendingRef = useRef(new Set());
 
       // Conexões pendentes: feedback na lista de conversas + timeout com aviso.
-      const markPending = (pid) => {
+      const markPending = (pid, silent) => {
+        if (silent) silentPendingRef.current.add(pid);
+        else silentPendingRef.current.delete(pid);
         setPendingPeers((prev) => (prev.some((p) => p === pid) ? prev : [...prev, pid]));
         clearTimeout(pendingTimersRef.current[pid]);
         pendingTimersRef.current[pid] = setTimeout(() => {
@@ -2494,12 +2530,15 @@
             pendingConnectionsRef.current.delete(pid);
             try { pendingConn.close(); } catch (err) { /* já encerrada */ }
           }
-          if (!connectionsRef.current.some((c) => c.peer === pid && c.open)) {
+          const wasSilent = silentPendingRef.current.has(pid);
+          silentPendingRef.current.delete(pid);
+          if (!wasSilent && !connectionsRef.current.some((c) => c.peer === pid && c.open)) {
             notify('Não foi possível conectar com ' + getContactName(pid) + '. Verifique se o contato está online e tente reconectar.', 'error');
           }
         }, 20000);
       };
       const clearPending = (pid) => {
+        silentPendingRef.current.delete(pid);
         setPendingPeers((prev) => prev.filter((p) => p !== pid));
         clearTimeout(pendingTimersRef.current[pid]);
         delete pendingTimersRef.current[pid];
@@ -2699,6 +2738,12 @@
             serverPeersRef.current.add(fromPeer);
             notify('Conectado ao servidor K10 (' + fromPeer + '): mensagens desta conversa são redistribuídas para o grupo.', 'info');
           }
+          return;
+        }
+        if (data.type === 'call-rejected') {
+          endCall(fromPeer, 'voice');
+          endCall(fromPeer, 'video');
+          notify('O servidor de grupos não aceita chamadas. Ligue direto para o contato.', 'error');
           return;
         }
         // Rate-limit por peer (texto e inicio de transferencia): flood nao
@@ -3280,11 +3325,14 @@
             const match = /([A-Za-z0-9]{4,16})[\s.,]*$/.exec(String(err.message || ''));
             const deadPeer = match ? match[1] : null;
             if (deadPeer) {
+              const wasSilent = silentPendingRef.current.has(deadPeer);
               setConnections((prev) => prev.filter((c) => c.peer !== deadPeer));
               clearPending(deadPeer);
-              endCall(deadPeer, 'voice');
-              endCall(deadPeer, 'video');
-              notify('Contato ' + getContactName(deadPeer) + ' está offline.', 'error');
+              if (!wasSilent) {
+                endCall(deadPeer, 'voice');
+                endCall(deadPeer, 'video');
+                notify('Contato ' + getContactName(deadPeer) + ' está offline.', 'error');
+              }
             } else {
               notify('Usuário offline.', 'error');
             }
@@ -3352,27 +3400,28 @@
         };
       }, [peerId, peerEpoch]);
 
-      const connectToPeer = (targetId) => {
+      const connectToPeer = (targetId, options) => {
+        const auto = !!(options && options.auto);
         const clean = String(targetId || '').trim().toUpperCase();
         if (!isValidPeerIdFormat(clean)) {
-          notify('ID inválido para conexão.', 'error');
+          if (!auto) notify('ID inválido para conexão.', 'error');
           return false;
         }
         if (clean === peerIdRef.current) {
-          notify('Você não pode conectar a si mesmo.', 'error');
+          if (!auto) notify('Você não pode conectar a si mesmo.', 'error');
           return false;
         }
         if (!peerRef.current || !isPeerInitialized) {
-          notify('Aguarde: ainda não há conexão com o servidor de sinalização.', 'error');
+          if (!auto) notify('Aguarde: ainda não há conexão com o servidor de sinalização.', 'error');
           return false;
         }
         if (connectionsRef.current.some((c) => c.peer === clean && c.open)) {
-          setSelectedContact(clean);
+          if (!auto) setSelectedContact(clean);
           return true;
         }
         const pendingConnection = pendingConnectionsRef.current.get(clean);
         if (pendingConnection && (pendingConnection.open || pendingConnection._connecting)) {
-          setSelectedContact(clean);
+          if (!auto) setSelectedContact(clean);
           return true;
         }
         console.log('App: conectando ao peer', clean);
@@ -3380,16 +3429,47 @@
           const conn = peerRef.current.connect(clean, { reliable: true });
           if (!conn) throw new Error('Não foi possível criar a conexão');
           pendingConnectionsRef.current.set(clean, conn);
-          markPending(clean);
+          markPending(clean, auto);
           attachDataHandlers(conn);
-          setSelectedContact(clean);
+          if (!auto) setSelectedContact(clean);
           return true;
         } catch (err) {
           console.error('App: erro ao estabelecer conexão', err);
-          notify('Erro ao conectar com ' + getContactName(clean) + ': ' + (err && err.message ? err.message : 'contato offline ou ID inválido'), 'error');
+          if (!auto) notify('Erro ao conectar com ' + getContactName(clean) + ': ' + (err && err.message ? err.message : 'contato offline ou ID inválido'), 'error');
           return false;
         }
       };
+
+      // Uma pagina/ID por maquina, varias conversas: ao voltar ao servidor
+      // de sinalizacao, reconecta sozinho aos contatos salvos (inclusive o
+      // servidor de grupos), sem toast para contato que estiver offline.
+      useEffect(() => {
+        if (!isPeerInitialized || !peerId) return undefined;
+        let cancelled = false;
+        const timers = [];
+        const attemptAll = () => {
+          if (cancelled) return;
+          (contactsRef.current || []).forEach((contact, index) => {
+            const target = contact && contact.peerId;
+            if (!target || target === peerIdRef.current) return;
+            if (connectionsRef.current.some((c) => c.peer === target && c.open)) return;
+            if (pendingConnectionsRef.current.has(target)) return;
+            const last = autoReconnectAtRef.current.get(target) || 0;
+            if (Date.now() - last < 25000) return;
+            autoReconnectAtRef.current.set(target, Date.now());
+            timers.push(setTimeout(() => {
+              if (!cancelled) connectToPeer(target, { auto: true });
+            }, index * 350));
+          });
+        };
+        attemptAll();
+        const interval = setInterval(attemptAll, 30000);
+        return () => {
+          cancelled = true;
+          timers.forEach(clearTimeout);
+          clearInterval(interval);
+        };
+      }, [isPeerInitialized, peerId, contacts]);
 
       // Status reflete a rede do navegador na hora (sem esperar o PeerJS).
       useEffect(() => {
@@ -3548,6 +3628,10 @@
       };
 
       const startVoiceCall = async (peerIdToCall) => {
+        if (serverPeersRef.current.has(peerIdToCall)) {
+          notify('O servidor de grupos não aceita chamadas. Ligue direto para o contato.', 'error');
+          return;
+        }
         if (!peerRef.current || !isPeerInitialized) {
           notify('Peer não inicializado. Aguarde a conexão com o servidor.', 'error');
           return;
@@ -3596,6 +3680,10 @@
       };
 
       const toggleVideoCall = async (peerIdToCall) => {
+        if (serverPeersRef.current.has(peerIdToCall)) {
+          notify('O servidor de grupos não aceita chamadas. Ligue direto para o contato.', 'error');
+          return;
+        }
         if (!peerRef.current || !isPeerInitialized) {
           notify('Peer não inicializado. Aguarde a conexão com o servidor.', 'error');
           return;
@@ -3853,7 +3941,9 @@
 
           {voiceCallPeers.map((callPeerId) => (
             <div key={callPeerId} className="audio-call-container" data-testid="voice-call-banner">
-              <span>📞 Chamada de voz com {getContactName(callPeerId)}</span>
+              <span>{remoteStreams.some((s) => s.peerId === callPeerId && s.type === 'voice')
+                ? '📞 Chamada de voz com ' + getContactName(callPeerId)
+                : '📞 Chamando ' + getContactName(callPeerId) + '…'}</span>
               <button
                 className="call-end-button"
                 onClick={() => endCall(callPeerId, 'voice')}
