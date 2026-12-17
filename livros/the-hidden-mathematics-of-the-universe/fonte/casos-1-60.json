@@ -1,0 +1,1048 @@
+[
+  {
+    "n": 1,
+    "part": 1,
+    "title": "The Locked Contract",
+    "intro": "A brass card carries five numbers and a promise. Page 6 has already limited the kind of account that may stand behind them. Your first job is to see whether that promise leaves any real choice.",
+    "data": [
+      "The page 6 contract applies.",
+      "Positions 1 to 5: 1, 1, 2, 3, 5",
+      "Each multiplier is an integer from -2 to 3."
+    ],
+    "question": "How many multiplier pairs fit every printed step, and what term comes next?",
+    "answer": "1 pair; next term 8",
+    "hint": "Test pairs against the third term first, then keep only the survivors.",
+    "solution": "Only one allowed pair fits positions 3, 4 and 5 at the same time. Keep that pair in your register as your rule, without needing its name. It gives 8 at position 6.",
+    "proof": "enumeration",
+    "calc": false
+  },
+  {
+    "n": 2,
+    "part": 1,
+    "title": "Two Holes in the Ledger",
+    "intro": "Rain has lifted two entries from a clerk's ledger. The surviving entries are enough to test the account you locked in Case 1. Nothing else on the page has been changed.",
+    "data": [
+      "The page 6 contract applies.",
+      "Positions 1 to 10: 1, 1, 2, 3, 5, ?, 13, 21, ?, 55",
+      "Each multiplier is an integer from -2 to 3."
+    ],
+    "question": "What numbers belong in the two holes?",
+    "answer": "Position 6 = 8; position 9 = 34",
+    "hint": "Use your rule from Case 1 and check it against every surviving entry.",
+    "solution": "Your rule fills position 6 with 8 and then reaches the printed 13 and 21. Continuing gives 34 at position 9 and the printed 55, so the whole ledger agrees.",
+    "proof": "enumeration",
+    "calc": false
+  },
+  {
+    "n": 3,
+    "part": 1,
+    "title": "Three Claims, One Past",
+    "intro": "Three archivists claim to know how a damaged table began. Only its later entries survived the fire. The contract on page 6 is the judge.",
+    "data": [
+      "Positions 4 to 9: 3, 5, 8, 13, 21, 34",
+      "Claim A, positions 1 to 3: 1, 2, 2",
+      "Claim B, positions 1 to 3: 1, 1, 2",
+      "Claim C, positions 1 to 3: 2, 1, 3",
+      "Each multiplier is an integer from -2 to 3."
+    ],
+    "question": "Which claim can fit the contract and all the surviving entries?",
+    "answer": "Claim B only",
+    "hint": "Work backwards from the surviving entries, then compare the three claims.",
+    "solution": "Working backwards from 3, 5, 8, 13, 21, 34 forces the opening 1, 1, 2. No allowed multiplier pair makes claim A or claim C fit the full table. Claim B is the only survivor.",
+    "proof": "options",
+    "calc": false
+  },
+  {
+    "n": 4,
+    "part": 1,
+    "title": "A Window Without a Label",
+    "intro": "A strip of paper has been cut from the register. Its four numbers are consecutive, but the label is gone. The register itself can tell you where the strip belongs.",
+    "data": [
+      "Positions: T(1) = 1, T(2) = 1.",
+      "Window: 233, 377, 610, 987",
+      "The window lies within positions 1 to 30."
+    ],
+    "question": "At what position does the window begin?",
+    "answer": "Position 13",
+    "hint": "Find 233 in your register and check the three numbers after it.",
+    "solution": "The register places 233 at position 13. The next entries are 377, 610 and 987, exactly as printed, and no other place in the allowed range matches.",
+    "proof": "enumeration",
+    "calc": false
+  },
+  {
+    "n": 5,
+    "part": 1,
+    "title": "Seeds Found Late",
+    "intro": "A gardener kept a second table using your rule, but with different opening numbers. Only two later entries remain on the card. They are still enough to recover the start.",
+    "data": [
+      "The table uses your rule.",
+      "Position 5 = 19",
+      "Position 8 = 81",
+      "The opening numbers are positive integers."
+    ],
+    "question": "What were the two opening numbers, in order?",
+    "answer": "2 and 5",
+    "hint": "Name the openings a and b, then write positions 5 and 8 with them.",
+    "solution": "Writing the openings as a and b turns the two printed entries into two equations. Solving them gives a = 2 and b = 5. The table then runs 2, 5, 7, 12, 19, 31, 50, 81.",
+    "proof": "enumeration",
+    "calc": false
+  },
+  {
+    "n": 6,
+    "part": 1,
+    "title": "The Even Beat",
+    "intro": "A clockmaker marks each term odd or even and hears a steady beat. The beat is short, so a long table needs no long count. Listen to the first few marks.",
+    "data": [
+      "Positions: T(1) = 1, T(2) = 1.",
+      "Terms checked = 60",
+      "Even term wanted = 17",
+      "Marks at positions 1 to 6: odd, odd, even, odd, odd, even"
+    ],
+    "question": "How many of the checked terms are even, and where is the wanted even term?",
+    "answer": "20 even terms; the 17th is at position 51",
+    "hint": "The odd and even marks repeat every three positions.",
+    "solution": "The marks repeat in blocks of three, with one even term in each block. Sixty positions make 20 blocks. The 17th even term ends block 17, at position 51.",
+    "proof": "recomputation",
+    "calc": false
+  },
+  {
+    "n": 7,
+    "part": 1,
+    "title": "Every Fifth Bell",
+    "intro": "In a tower, a bell rings when a term can be divided exactly by five. The keeper expects clutter and finds order instead. Remainders are easier to track than huge terms.",
+    "data": [
+      "Positions: T(1) = 1, T(2) = 1.",
+      "Terms checked = 100",
+      "Divisor = 5",
+      "T(5) = 5, T(10) = 55, T(15) = 610"
+    ],
+    "question": "How many checked terms ring the bell, and at which positions?",
+    "answer": "20 terms; positions 5, 10, 15, ..., 100",
+    "hint": "Track only remainders on division by 5.",
+    "solution": "The remainders cycle, and remainder 0 occurs exactly at positions divisible by 5. Up to position 100 there are 20 such positions: 5, 10, 15, and so on to 100.",
+    "proof": "recomputation",
+    "calc": false
+  },
+  {
+    "n": 8,
+    "part": 1,
+    "title": "The Sister Table",
+    "intro": "Beside your table stands a sister, built with your rule from a different opening. She is not a copy, yet the two tables keep meeting. One meeting is waiting at position 10.",
+    "data": [
+      "Positions: T(1) = 1, T(2) = 1.",
+      "Sister opening: 1, 3",
+      "The sister uses your rule.",
+      "n = 10"
+    ],
+    "question": "What is the sister term at position n, and how does it compare with T(9) + T(11)?",
+    "answer": "123; it equals T(9) + T(11)",
+    "hint": "Build the sister table to position 10, then read your register.",
+    "solution": "The sister runs 1, 3, 4, 7, 11, 18, 29, 47, 76, 123. Your register gives T(9) = 34 and T(11) = 89, whose total is also 123.",
+    "proof": "recomputation",
+    "calc": false
+  },
+  {
+    "n": 9,
+    "part": 1,
+    "title": "Above, Below, Above",
+    "intro": "A surveyor divides each term by the term before it and watches the results swing. They do not settle from one side only. Three swings are on the table.",
+    "data": [
+      "Positions: T(1) = 1, T(2) = 1.",
+      "The hidden number is x = 1.6180339887, rounded here.",
+      "Ratio at n means T(n+1) / T(n).",
+      "n values: 8, 9, 10"
+    ],
+    "question": "For each listed n, is the ratio above or below the hidden number?",
+    "answer": "n = 8 above; n = 9 below; n = 10 above",
+    "hint": "Compute the three ratios from the register and compare each with x.",
+    "solution": "The ratios are 34/21, about 1.619048; 55/34, about 1.617647; and 89/55, about 1.618182. Against x they fall above, below and above.",
+    "proof": "recomputation",
+    "calc": true
+  },
+  {
+    "n": 10,
+    "part": 1,
+    "title": "Six Places of Calm",
+    "intro": "The swinging ratios grow calmer as the table grows. A printer wants the first ratio that already rounds like the hidden number. Six decimal places are the test.",
+    "data": [
+      "Positions: T(1) = 1, T(2) = 1.",
+      "The hidden number is x = 1.6180339887, rounded here.",
+      "Ratio at n means T(n+1) / T(n).",
+      "Decimal places = 6",
+      "Success means rounding to 1.618034."
+    ],
+    "question": "What is the first n whose ratio passes the test?",
+    "answer": "n = 16",
+    "hint": "Check ratios in order; do not stop at one that merely looks close.",
+    "solution": "At n = 15 the ratio rounds to 1.618033, so it still fails. At n = 16, T(17)/T(16) = 1597/987, which rounds to 1.618034. Every earlier ratio fails.",
+    "proof": "recomputation",
+    "calc": true
+  },
+  {
+    "n": 11,
+    "part": 1,
+    "title": "The Fraction Tower",
+    "intro": "A builder stacks fractions inside fractions, always by the same small move. No term of your table is written on the plans. The finished tower knows them anyway.",
+    "data": [
+      "Start = 1",
+      "One move replaces the old value v by 1 + 1/v.",
+      "Moves = 8"
+    ],
+    "question": "What exact fraction stands there after all the moves?",
+    "answer": "55/34",
+    "hint": "Keep every stage as an exact fraction, never as a decimal.",
+    "solution": "The stages are 2, 3/2, 5/3, 8/5, 13/8, 21/13, 34/21 and 55/34. After eight moves the exact fraction is 55/34.",
+    "proof": "recomputation",
+    "calc": false
+  },
+  {
+    "n": 12,
+    "part": 1,
+    "title": "A Shallow Diagonal",
+    "intro": "Across the famous triangle of counts, someone has drawn a gentle sloping line. The numbers it crosses look unrelated to your register. Their total says otherwise.",
+    "data": [
+      "Positions: T(1) = 1, T(2) = 1.",
+      "Diagonal entries: 1, 9, 28, 35, 15, 1",
+      "The entries come from one shallow diagonal."
+    ],
+    "question": "What is their total, and at what position does it stand in the hidden sequence?",
+    "answer": "89; position 11",
+    "hint": "Add the diagonal first, then search the register.",
+    "solution": "The diagonal totals 1 + 9 + 28 + 35 + 15 + 1 = 89. In the register, 89 stands at position 11.",
+    "proof": "recomputation",
+    "calc": false
+  },
+  {
+    "n": 13,
+    "part": 1,
+    "title": "The Decimal That Almost Speaks",
+    "intro": "One eighty-ninth looks as if it were reciting your table digit by digit. Then a carry spoils the recital. Find the exact place where the voice changes.",
+    "data": [
+      "1/89 = 0.011235955056179775...",
+      "Comparison terms, positions 1 to 6: 1, 1, 2, 3, 5, 8",
+      "The comparison starts at decimal place 2."
+    ],
+    "question": "At what decimal place does the printed decimal first differ, and what digit is printed there?",
+    "answer": "Decimal place 7; printed digit 9",
+    "hint": "Line the six terms up under the decimal, starting at place 2.",
+    "solution": "Places 2 to 6 read 1, 1, 2, 3, 5, as hoped. Place 7 should be 8 for a perfect recital, but the decimal prints 9 because a carry has arrived.",
+    "proof": "recomputation",
+    "calc": false
+  },
+  {
+    "n": 14,
+    "part": 1,
+    "title": "Blocks of Three",
+    "intro": "A larger fraction hides the table in neat blocks of three digits. For a while the blocks behave perfectly. Then a term grows too wide and pushes a carry leftwards.",
+    "data": [
+      "1/998999 = 0.000001001002003005008013021034055089144233377610988...",
+      "Read blocks of 3 digits after the point.",
+      "The first block is 000; the next blocks face positions 1, 2, 3, and so on."
+    ],
+    "question": "Which position has the first block that differs from its term, and what is printed there?",
+    "answer": "Position 16; printed block 988, not 987",
+    "hint": "Write the blocks in a row and face them with your register.",
+    "solution": "The blocks match the register through 610 at position 15. The next block is 988, while T(16) = 987. A carry from the wider term after it has raised the block by one.",
+    "proof": "recomputation",
+    "calc": false
+  },
+  {
+    "n": 15,
+    "part": 1,
+    "title": "The Lonely Square",
+    "intro": "Squares are rare guests in the hidden sequence. A proved theorem, printed on the card, closes the door after a certain point. Your register handles the rest.",
+    "data": [
+      "Positions: T(1) = 1, T(2) = 1.",
+      "Theorem card: no term after position 12 is a perfect square.",
+      "Last position to check = 12"
+    ],
+    "question": "Which positions hold perfect squares in the whole hidden sequence?",
+    "answer": "Positions 1, 2 and 12 (1, 1 and 144)",
+    "hint": "Check the register to position 12; the card settles everything later.",
+    "solution": "Up to position 12 the squares are 1 at position 1, 1 at position 2 and 144 at position 12. The theorem card rules out every later term.",
+    "proof": "enumeration",
+    "calc": false
+  },
+  {
+    "n": 16,
+    "part": 1,
+    "title": "Ten Terms, Eleven Times",
+    "intro": "A merchant adds ten consecutive terms and suspects a shortcut. The seventh term of the window seems to carry the whole sum. Test the suspicion on a real window.",
+    "data": [
+      "Positions: T(1) = 1, T(2) = 1.",
+      "Window start = 8",
+      "Terms in window = 10",
+      "The seventh term of the window is T(14)."
+    ],
+    "question": "What is the sum of the window, and what is that sum divided by T(14)?",
+    "answer": "4147; quotient 11",
+    "hint": "Add the window once, then divide by its seventh term.",
+    "solution": "The terms from T(8) to T(17) total 4147. The seventh term is T(14) = 377, and 4147 / 377 = 11 exactly.",
+    "proof": "recomputation",
+    "calc": false
+  },
+  {
+    "n": 17,
+    "part": 1,
+    "title": "A Large Window, Lightly",
+    "intro": "Far along the table, the numbers are too large for cheerful hand addition. The shortcut from Case 16 still works. You need one term, not ten additions.",
+    "data": [
+      "T(30) = 832040",
+      "T(31) = 1346269",
+      "Window: positions 31 to 40",
+      "Fact from Case 16: ten consecutive terms total 11 times the seventh."
+    ],
+    "question": "What is the sum of the ten terms in the window?",
+    "answer": "265735987",
+    "hint": "Walk from the printed pair to T(37), the seventh term of the window.",
+    "solution": "From the printed pair, your rule reaches T(37) = 24157817. That is the seventh term of the window, and 11 times it is 265735987.",
+    "proof": "recomputation",
+    "calc": true
+  },
+  {
+    "n": 18,
+    "part": 1,
+    "title": "The Intruder",
+    "intro": "One entry in a copied window has been altered by a careless hand. The rest are honest. Your rule can point at the intruder without any outside help.",
+    "data": [
+      "Positions: T(1) = 1, T(2) = 1.",
+      "Positions 10 to 18: 55, 89, 144, 233, 378, 610, 987, 1597, 2584",
+      "Exactly one entry is wrong."
+    ],
+    "question": "Which position is wrong, and what should it hold?",
+    "answer": "Position 14; 377, not 378",
+    "hint": "Check each entry against your rule and the register.",
+    "solution": "Every entry matches the register except position 14. It prints 378, but the register and your rule both give 377.",
+    "proof": "enumeration",
+    "calc": false
+  },
+  {
+    "n": 19,
+    "part": 1,
+    "title": "Two Cards Overlap",
+    "intro": "Two cards were cut from the same stretch of the table. Their overlap is visible, but their labels are not. Put the stretch back in its place.",
+    "data": [
+      "Positions: T(1) = 1, T(2) = 1.",
+      "Card A: 144, 233, 377, 610",
+      "Card B: 377, 610, 987, 1597",
+      "Both cards show consecutive terms."
+    ],
+    "question": "From what position to what position does the combined stretch run?",
+    "answer": "Positions 12 to 17",
+    "hint": "Join the cards at their shared numbers, then find the first in the register.",
+    "solution": "Joined, the cards read 144, 233, 377, 610, 987, 1597. The register starts 144 at position 12, so the six terms run to position 17.",
+    "proof": "enumeration",
+    "calc": false
+  },
+  {
+    "n": 20,
+    "part": 1,
+    "title": "The Rabbit Notebook",
+    "intro": "An old notebook keeps an ideal count of rabbit pairs, with no deaths and no hunger. It is arithmetic in a hutch, not biology. A famous wrong answer comes from stopping too soon.",
+    "data": [
+      "Start: 1 pair",
+      "Months 1 to 9: 2, 3, 5, 8, 13, 21, 34, 55, 89",
+      "The table follows your rule.",
+      "A year here means month 12."
+    ],
+    "question": "How many pairs are there at month 10, and how many at the end of the year?",
+    "answer": "Month 10: 144 pairs; month 12: 377 pairs",
+    "hint": "Continue the table three more months; do not stop at month 10.",
+    "solution": "Continuing gives 144 at month 10, 233 at month 11 and 377 at month 12. The number 144 is real, but it is not the end of the year.",
+    "proof": "recomputation",
+    "calc": false
+  },
+  {
+    "n": 21,
+    "part": 2,
+    "title": "The Sum That Points Ahead",
+    "intro": "Add the opening stretch of the table and the total nearly lands on a later term. The small gap is part of the pattern. A short table of sums will show it.",
+    "data": [
+      "Positions: T(1) = 1, T(2) = 1.",
+      "n = 18",
+      "Wanted: T(1) + T(2) + ... + T(n)"
+    ],
+    "question": "What is the sum of the first n terms?",
+    "answer": "6764",
+    "hint": "Compare small sums with terms two places ahead, then use the pattern.",
+    "solution": "Small sums show that the first n terms total one less than T(n+2). Here T(20) = 6765, so the sum of the first 18 terms is 6764.",
+    "proof": "recomputation",
+    "calc": false
+  },
+  {
+    "n": 22,
+    "part": 2,
+    "title": "Odd Places Only",
+    "intro": "A librarian reads only the odd-numbered places and adds what she finds. Her total is not near a term of the table. It is a term of the table.",
+    "data": [
+      "Positions: T(1) = 1, T(2) = 1.",
+      "Last odd position = 15",
+      "Wanted: T(1) + T(3) + ... + T(15)"
+    ],
+    "question": "What is the total, and which single term equals it?",
+    "answer": "987; T(16)",
+    "hint": "Try the same sum with smaller stopping points first.",
+    "solution": "The odd places to 15 give 1 + 2 + 5 + 13 + 34 + 89 + 233 + 610 = 987. That is exactly T(16).",
+    "proof": "recomputation",
+    "calc": false
+  },
+  {
+    "n": 23,
+    "part": 2,
+    "title": "Even Places Only",
+    "intro": "Her colleague takes the even-numbered places instead. This time the total stops just short of a term. The size of the shortfall is the clue to keep.",
+    "data": [
+      "Positions: T(1) = 1, T(2) = 1.",
+      "Last even position = 14",
+      "Wanted: T(2) + T(4) + ... + T(14)"
+    ],
+    "question": "What is the total, and how does it sit beside T(15)?",
+    "answer": "609; one less than T(15)",
+    "hint": "Add the even places, then read T(15) from the register.",
+    "solution": "The even places give 1 + 3 + 8 + 21 + 55 + 144 + 377 = 609. Since T(15) = 610, the total is one less.",
+    "proof": "recomputation",
+    "calc": false
+  },
+  {
+    "n": 24,
+    "part": 2,
+    "title": "Squares Into a Rectangle",
+    "intro": "Paper squares whose sides follow your table fit together with surprising manners. Laid in order, they leave no gaps. The outline is a plain rectangle.",
+    "data": [
+      "Positions: T(1) = 1, T(2) = 1.",
+      "Square sides: T(1) to T(8)",
+      "The squares are laid without overlap or gaps."
+    ],
+    "question": "What is their total area, and what rectangle do they form?",
+    "answer": "714 square units; 21 by 34",
+    "hint": "The largest square sets one side; the register sets the other.",
+    "solution": "The areas total 714. The finished outline measures 21 by 34, and 21 times 34 is also 714, so nothing is lost.",
+    "proof": "recomputation",
+    "calc": false
+  },
+  {
+    "n": 25,
+    "part": 2,
+    "title": "One Away From a Square",
+    "intro": "Multiply the neighbours of a term and compare the result with that term squared. The two numbers are huge neighbours themselves. Their gap could hardly be smaller.",
+    "data": [
+      "Positions: T(1) = 1, T(2) = 1.",
+      "n = 12",
+      "Wanted: T(n-1) × T(n+1) - T(n) × T(n)"
+    ],
+    "question": "What is the value of the wanted expression?",
+    "answer": "1",
+    "hint": "Read the three terms from the register before multiplying.",
+    "solution": "The terms are 89, 144 and 233. Now 89 × 233 = 20737 and 144 × 144 = 20736, so the difference is 1.",
+    "proof": "recomputation",
+    "calc": false
+  },
+  {
+    "n": 26,
+    "part": 2,
+    "title": "The Missing Square",
+    "intro": "A stage trick cuts a board into pieces and rebuilds it as a longer rectangle. The audience seems to gain area from nowhere. Honest measuring finds a thin hidden gap.",
+    "data": [
+      "Board: 8 by 8",
+      "Rebuilt outline: 5 by 13",
+      "The pieces themselves never change area."
+    ],
+    "question": "How much area must the hidden gap have?",
+    "answer": "1 square unit",
+    "hint": "Compare the area of the pieces with the area of the outline.",
+    "solution": "The pieces cover 8 × 8 = 64 square units. The outline claims 5 × 13 = 65. The hidden gap must therefore have area 1.",
+    "proof": "recomputation",
+    "calc": false
+  },
+  {
+    "n": 27,
+    "part": 2,
+    "title": "Neighbours at a Distance",
+    "intro": "Case 25 used the closest neighbours of a term. Now step two places away, then three. The gaps stay small and perfectly behaved.",
+    "data": [
+      "Positions: T(1) = 1, T(2) = 1.",
+      "n = 12",
+      "Distances: 2, 3",
+      "For distance r, compute T(n-r) × T(n+r) - T(n) × T(n)."
+    ],
+    "question": "What gap does each distance give?",
+    "answer": "Distance 2: -1; distance 3: 4",
+    "hint": "Read all five terms from the register first.",
+    "solution": "For distance 2, 55 × 377 - 144 × 144 = -1. For distance 3, 34 × 610 - 144 × 144 = 4. The sign turns, and the size stays tiny.",
+    "proof": "recomputation",
+    "calc": false
+  },
+  {
+    "n": 28,
+    "part": 2,
+    "title": "Doubling the Position",
+    "intro": "Jumping to twice a position sounds like hard work. A printed identity turns it into one multiplication. The register supplies everything else.",
+    "data": [
+      "Positions: T(1) = 1, T(2) = 1.",
+      "Identity: T(2n) = T(n) × (T(n-1) + T(n+1))",
+      "n = 11"
+    ],
+    "question": "What is T(22)?",
+    "answer": "17711",
+    "hint": "Read T(10), T(11) and T(12), then use the identity once.",
+    "solution": "The register gives 55, 89 and 144. The identity gives 89 × (55 + 144) = 89 × 199 = 17711.",
+    "proof": "recomputation",
+    "calc": false
+  },
+  {
+    "n": 29,
+    "part": 2,
+    "title": "A Distant Term From the Middle",
+    "intro": "Two modest places in the table can build a term much farther along. The identity on the card says how. No walking through every step is needed.",
+    "data": [
+      "Positions: T(1) = 1, T(2) = 1.",
+      "Identity: T(m+n) = T(m) × T(n+1) + T(m-1) × T(n)",
+      "m = 12",
+      "n = 9"
+    ],
+    "question": "What term does the identity build, and what is its value?",
+    "answer": "T(21) = 10946",
+    "hint": "Collect the four terms named by the identity before computing.",
+    "solution": "The identity needs T(12) = 144, T(10) = 55, T(11) = 89 and T(9) = 34. It gives 144 × 55 + 89 × 34 = 10946, which is T(21).",
+    "proof": "recomputation",
+    "calc": false
+  },
+  {
+    "n": 30,
+    "part": 2,
+    "title": "The Number That Contains Itself",
+    "intro": "The ratios in Part 1 were chasing a number with a strange habit. It is one more than its own reciprocal. That single sentence is enough to catch it exactly.",
+    "data": [
+      "The hidden number x is positive.",
+      "Equation: x = 1 + 1/x",
+      "Give the decimal to 6 places."
+    ],
+    "question": "What is x exactly, and what is its rounded decimal?",
+    "answer": "(1 + √5) / 2; 1.618034",
+    "hint": "Multiply the equation by x and solve the quadratic.",
+    "solution": "Multiplying by x gives x squared = x + 1. The positive root is (1 + √5) / 2, which rounds to 1.618034.",
+    "proof": "recomputation",
+    "calc": true
+  },
+  {
+    "n": 31,
+    "part": 2,
+    "title": "Powers in Two Pieces",
+    "intro": "Raise the hidden number to any power and it still fits in two pieces. One piece carries x, the other is a plain integer. Your register knows both pieces.",
+    "data": [
+      "x squared = x + 1",
+      "Power = 8",
+      "Write the result as a x + b, with integers a and b."
+    ],
+    "question": "What is x to the eighth power, in that form?",
+    "answer": "21x + 13",
+    "hint": "Build the powers in order, replacing x squared whenever it appears.",
+    "solution": "Reducing each power with x squared = x + 1 gives x to the eighth as 21x + 13. The coefficients 21 and 13 are sitting in your register.",
+    "proof": "recomputation",
+    "calc": false
+  },
+  {
+    "n": 32,
+    "part": 2,
+    "title": "A Formula Full of Roots",
+    "intro": "A formula built from square roots promises to print plain integers. The roots look certain to leave a mess. They cancel with perfect manners.",
+    "data": [
+      "Positions: T(1) = 1, T(2) = 1.",
+      "Formula: T(n) = (((1+√5)/2)^n - ((1-√5)/2)^n) / √5",
+      "n = 12",
+      "Use the formula exactly as printed."
+    ],
+    "question": "What integer does the formula give?",
+    "answer": "144",
+    "hint": "Keep full calculator precision until the final step.",
+    "solution": "With n = 12 the printed formula gives 144 to full calculator precision. The register agrees: T(12) = 144.",
+    "proof": "recomputation",
+    "calc": true
+  },
+  {
+    "n": 33,
+    "part": 2,
+    "title": "When the Machine Blinks",
+    "intro": "The root formula is exact, but a computer stores only so many digits. Far along the table, its rounding finally shows. The printed run lets you catch the first blink.",
+    "data": [
+      "Machine: double precision, formula of Case 32, rounded at the end.",
+      "n=69: exact 117669030460994, machine 117669030460994",
+      "n=70: exact 190392490709135, machine 190392490709135",
+      "n=71: exact 308061521170129, machine 308061521170130",
+      "n=72: exact 498454011879264, machine 498454011879265"
+    ],
+    "question": "At what n does the machine first disagree, and by how much?",
+    "answer": "n = 71; machine is 1 too high",
+    "hint": "Compare each row digit by digit from the right.",
+    "solution": "Rows 69 and 70 agree completely. At n = 71 the machine prints 308061521170130 against the exact 308061521170129, so it is 1 too high.",
+    "proof": "recomputation",
+    "calc": false
+  },
+  {
+    "n": 34,
+    "part": 2,
+    "title": "How Wide Is Term One Thousand",
+    "intro": "Nobody wants to write term one thousand in full. Its width is another matter, and logarithms measure width directly. The card gives every value you need.",
+    "data": [
+      "n = 1000",
+      "log10(x) = 0.20898764025",
+      "log10(√5) = 0.34948500217",
+      "log10(T(n)) is n × log10(x) - log10(√5), up to a correction far below 0.000001."
+    ],
+    "question": "How many digits does T(1000) have?",
+    "answer": "209 digits",
+    "hint": "A number with logarithm 208 point something has 209 digits.",
+    "solution": "The logarithm is 1000 × 0.20898764025 - 0.34948500217, about 208.638155. A whole part of 208 means 209 digits.",
+    "proof": "recomputation",
+    "calc": true
+  },
+  {
+    "n": 35,
+    "part": 2,
+    "title": "The Pentagon's Diagonal",
+    "intro": "In a regular pentagon, the diagonal and the side keep a familiar ratio. The card states the fact, so no geometry is smuggled in. Only one multiplication remains.",
+    "data": [
+      "The hidden number is x = 1.6180339887, rounded here.",
+      "Fact card: diagonal / side = x in a regular pentagon.",
+      "Side = 10 cm",
+      "Give the diagonal to 3 decimal places."
+    ],
+    "question": "How long is the diagonal?",
+    "answer": "16.180 cm",
+    "hint": "Multiply the side by the hidden number.",
+    "solution": "The diagonal is 10 × 1.6180339887 cm, which is 16.180339887 cm. To three decimal places that is 16.180 cm.",
+    "proof": "recomputation",
+    "calc": true
+  },
+  {
+    "n": 36,
+    "part": 2,
+    "title": "Thirty-Six Degrees, Exactly",
+    "intro": "Most cosines refuse to be written exactly with one square root. Thirty-six degrees is kinder, thanks to the pentagon. The card gives the bridge.",
+    "data": [
+      "Fact card: cos(36 degrees) = x / 2",
+      "x = (1 + √5) / 2",
+      "Give the decimal to 6 places."
+    ],
+    "question": "What is cos(36 degrees) exactly, and what is its rounded decimal?",
+    "answer": "(1 + √5) / 4; 0.809017",
+    "hint": "Halve the exact form of x, then take the decimal.",
+    "solution": "Half of (1 + √5) / 2 is (1 + √5) / 4. Its value is 0.809016994 and a little more, which rounds to 0.809017.",
+    "proof": "recomputation",
+    "calc": true
+  },
+  {
+    "n": 37,
+    "part": 2,
+    "title": "The Rectangle That Remains",
+    "intro": "Cut the largest square from a special rectangle and look at what is left. The leftover is smaller, yet shaped exactly like the original. That is the whole trick of the shape.",
+    "data": [
+      "The hidden number is x = 1.6180339887, rounded here.",
+      "Rectangle: x by 1",
+      "Remove a 1 by 1 square from one end.",
+      "Give decimals to 6 places."
+    ],
+    "question": "How wide is the leftover, and what is its long side divided by its short side?",
+    "answer": "Width 0.618034; ratio 1.618034",
+    "hint": "The leftover width is x - 1, and x - 1 equals 1/x.",
+    "solution": "The width is x - 1 = 0.618034, rounded. The leftover measures 1 by that width, and 1 divided by it returns 1.618034, the original ratio.",
+    "proof": "recomputation",
+    "calc": true
+  },
+  {
+    "n": 38,
+    "part": 2,
+    "title": "Rectangles on Trial",
+    "intro": "Four rectangles built from your table claim to match the hidden number. A tolerance is declared before any measuring, as it should be. Only honest closeness counts.",
+    "data": [
+      "The hidden number is x = 1.6180339887, rounded here.",
+      "Tolerance: within 0.001 of x",
+      "Rectangles, long by short: 13 by 8, 21 by 13, 34 by 21, 55 by 34"
+    ],
+    "question": "Which rectangles pass the declared tolerance?",
+    "answer": "55 by 34 only",
+    "hint": "Compute each ratio and its distance from x; one near miss is very near.",
+    "solution": "The distances are about 0.006966, 0.002649, 0.001014 and 0.000387. The 34 by 21 rectangle misses by a hair, so only 55 by 34 passes.",
+    "proof": "options",
+    "calc": true
+  },
+  {
+    "n": 39,
+    "part": 2,
+    "title": "Arcs Are Not a Smooth Spiral",
+    "intro": "Quarter circles of growing radius make a handsome spiral, but the radius jumps at every join. A smooth spiral makes no such jump. Measure one join and the difference is plain.",
+    "data": [
+      "Arc radii at the join: 8 and 13",
+      "Curvature of a circle = 1 / radius",
+      "Fact card: the smooth spiral here has continuous curvature."
+    ],
+    "question": "How large is the curvature jump at the join, and which spiral has it?",
+    "answer": "5/104; the quarter circle spiral",
+    "hint": "Subtract the two curvatures as exact fractions.",
+    "solution": "The curvatures are 1/8 and 1/13, and their difference is 5/104. The jump belongs to the quarter circle spiral, not to the smooth one.",
+    "proof": "recomputation",
+    "calc": false
+  },
+  {
+    "n": 40,
+    "part": 2,
+    "title": "The Hardest Number to Approach",
+    "intro": "Fractions can approach any irrational number, but some numbers resist more than others. A theorem card states the best promise that works for all of them. Read the promise carefully.",
+    "data": [
+      "Theorem card: every irrational a has infinitely many fractions p/q with |a - p/q| < 1/(√5 q²).",
+      "The card also says √5 is the largest constant that works for every irrational, and the hidden number is one of the numbers that makes it best possible.",
+      "Choices for the constant C: 2, √5, 2.3"
+    ],
+    "question": "Which choices of C keep the promise true for every irrational?",
+    "answer": "2 and √5",
+    "hint": "A smaller constant makes the promise weaker, and weaker is safer.",
+    "solution": "Since 2 is below √5, it gives a weaker promise that still holds. The constant √5 itself holds by the card. But 2.3 is larger than √5, and the card says no larger constant works for all.",
+    "proof": "options",
+    "calc": false
+  },
+  {
+    "n": 41,
+    "part": 3,
+    "title": "One Step or Two",
+    "intro": "A staircase invites a simple game: climb with single steps and double steps. Count the routes for small stairs first. Your register will start looking familiar.",
+    "data": [
+      "Steps = 12",
+      "Each move climbs 1 step or 2 steps.",
+      "You start below step 1 and must land exactly on top."
+    ],
+    "question": "How many different routes reach the top?",
+    "answer": "233 routes",
+    "hint": "Count routes to each step in order, starting from the ground.",
+    "solution": "Routes to the steps run 1, 2, 3, 5, 8 and onward through your table. At step 12 the count is 233.",
+    "proof": "enumeration",
+    "calc": false
+  },
+  {
+    "n": 42,
+    "part": 3,
+    "title": "The Painted Step",
+    "intro": "Wet paint closes one step of a longer staircase. Routes must jump clean over it or not at all. The closed step splits the climb into two honest pieces.",
+    "data": [
+      "Steps = 14",
+      "Forbidden step = 6",
+      "Each move climbs 1 step or 2 steps."
+    ],
+    "question": "How many routes reach the top without touching the painted step?",
+    "answer": "168 routes",
+    "hint": "Every legal route must jump from step 5 to step 7.",
+    "solution": "There are 8 routes to step 5, then the forced jump to step 7, then 21 routes for the last seven steps. The total is 8 × 21 = 168.",
+    "proof": "enumeration",
+    "calc": false
+  },
+  {
+    "n": 43,
+    "part": 3,
+    "title": "Dominoes in a Corridor",
+    "intro": "A corridor two cells wide is waiting for dominoes. Each domino covers two neighbouring cells, standing or lying. Count the coverings and watch the table return.",
+    "data": [
+      "Board: 2 by 13",
+      "Dominoes cover 2 neighbouring cells.",
+      "Cover every cell exactly once."
+    ],
+    "question": "How many coverings are there?",
+    "answer": "377 coverings",
+    "hint": "Look at the first column: one standing domino, or two lying ones.",
+    "solution": "Counting boards by their length gives 1, 2, 3, 5, 8 and onward. A board 13 columns long has 377 coverings.",
+    "proof": "enumeration",
+    "calc": false
+  },
+  {
+    "n": 44,
+    "part": 3,
+    "title": "Squares and Dominoes",
+    "intro": "A narrow strip can be paved with small squares and dominoes. The paving crew wants every possible pattern counted. Small strips teach the pattern quickly.",
+    "data": [
+      "Strip length = 15",
+      "Tiles: squares of length 1, dominoes of length 2",
+      "Cover the strip exactly, in a single row."
+    ],
+    "question": "How many patterns are there?",
+    "answer": "987 patterns",
+    "hint": "Sort patterns by the tile at the left end.",
+    "solution": "Pattern counts for lengths 1, 2, 3, 4 run 1, 2, 3, 5, following your table. At length 15 the count is 987.",
+    "proof": "enumeration",
+    "calc": false
+  },
+  {
+    "n": 45,
+    "part": 3,
+    "title": "The Board With a Hole",
+    "intro": "One whole column is missing from a domino board. The hole looks like damage, but it is also a gift. It cuts the counting into two smaller boards.",
+    "data": [
+      "Board: 2 by 12",
+      "Removed column = 6",
+      "Dominoes cover 2 neighbouring cells; cover all that remain."
+    ],
+    "question": "How many coverings does the damaged board have?",
+    "answer": "104 coverings",
+    "hint": "Count the board on each side of the hole, then combine.",
+    "solution": "The left board is 2 by 5, with 8 coverings. The right board is 2 by 6, with 13 coverings. Together they give 8 × 13 = 104.",
+    "proof": "enumeration",
+    "calc": false
+  },
+  {
+    "n": 46,
+    "part": 3,
+    "title": "Passwords Without a Pair",
+    "intro": "A lock accepts strings of zeros and ones, with one rule of taste. Two ones may never stand side by side. This lock also insists on how the string begins.",
+    "data": [
+      "Length = 12",
+      "Symbols: 0 and 1, never two 1s side by side",
+      "First symbol = 1"
+    ],
+    "question": "How many passwords does the lock accept?",
+    "answer": "144 passwords",
+    "hint": "The first two symbols are forced; count what remains.",
+    "solution": "The string must open 1, 0. The remaining ten places form any legal string, and those number 144. So the lock accepts 144 passwords.",
+    "proof": "enumeration",
+    "calc": false
+  },
+  {
+    "n": 47,
+    "part": 3,
+    "title": "Chairs With Breathing Room",
+    "intro": "Twelve chairs stand in a row and four guests want elbow room. Nobody may sit directly beside anybody else. Count the seating patterns, not the guests.",
+    "data": [
+      "Chairs = 12",
+      "Guests = 4",
+      "No two guests sit in neighbouring chairs; guests are not distinguished."
+    ],
+    "question": "How many seating patterns are there?",
+    "answer": "126 patterns",
+    "hint": "Set aside one empty chair after each guest but the last.",
+    "solution": "Reserving the forced gaps leaves 9 chairs from which to choose 4. That choice can be made in 126 ways.",
+    "proof": "enumeration",
+    "calc": false
+  },
+  {
+    "n": 48,
+    "part": 3,
+    "title": "A Subset With Conditions",
+    "intro": "From the numbers one to thirteen, choose a set with no neighbours inside it. Two conditions are pinned to the board before you start. The rest is careful counting.",
+    "data": [
+      "Numbers: 1 to 13",
+      "No two chosen numbers are consecutive.",
+      "13 is chosen; 1 is not chosen."
+    ],
+    "question": "How many such sets are there?",
+    "answer": "144 sets",
+    "hint": "Choosing 13 also removes 12; see what numbers remain free.",
+    "solution": "With 13 in and 1 out, the free numbers are 2 to 11, ten in a row. Legal choices from ten in a row number 144.",
+    "proof": "enumeration",
+    "calc": false
+  },
+  {
+    "n": 49,
+    "part": 3,
+    "title": "Compositions With Four Twos",
+    "intro": "Write a number as an ordered list of ones and twos. Order matters here, so lists that look alike may still differ. This time the number of twos is fixed.",
+    "data": [
+      "Total = 15",
+      "Parts: 1s and 2s, in order",
+      "Exactly 4 parts are 2s."
+    ],
+    "question": "How many such lists are there?",
+    "answer": "330 lists",
+    "hint": "Work out how many parts the list has, then place the twos.",
+    "solution": "Four twos use 8, leaving seven ones, so the list has 11 parts. Choosing which 4 parts are twos can be done in 330 ways.",
+    "proof": "enumeration",
+    "calc": false
+  },
+  {
+    "n": 50,
+    "part": 3,
+    "title": "Short and Long Syllables",
+    "intro": "Old Indian studies of verse counted metres built from short and long syllables. The counting is far older than this book. Here the metre must open with a long syllable.",
+    "data": [
+      "Total length = 12",
+      "Short syllable = 1, long syllable = 2",
+      "The first syllable is long."
+    ],
+    "question": "How many metres are there?",
+    "answer": "89 metres",
+    "hint": "Fix the opening syllable, then count metres of what remains.",
+    "solution": "After the opening long syllable, length 10 remains. Metres of length 10 number 89, so the answer is 89.",
+    "proof": "enumeration",
+    "calc": false
+  },
+  {
+    "n": 51,
+    "part": 3,
+    "title": "One Board, Counted Twice",
+    "intro": "A domino board can be counted by asking one sharp question about its middle. Either a clean cut runs there, or dominoes cross it. Both answers together prove an identity.",
+    "data": [
+      "Board: 2 by 10",
+      "Question line: after column 5",
+      "Dominoes cover 2 neighbouring cells."
+    ],
+    "question": "How many coverings have a clean cut there, how many cross it, and what is the total?",
+    "answer": "64 clean; 25 crossing; 89 total",
+    "hint": "A clean cut leaves two boards of 5; crossing leaves two of 4.",
+    "solution": "A clean cut gives 8 × 8 = 64 coverings. Crossing forces two lying dominoes and leaves 5 × 5 = 25. The total is 89.",
+    "proof": "enumeration",
+    "calc": false
+  },
+  {
+    "n": 52,
+    "part": 3,
+    "title": "The Word That Grows",
+    "intro": "Two letters follow a growing rule, generation after generation. No letter is ever lost, and the word only lengthens. Count the letters before you try to write them all.",
+    "data": [
+      "Generation 0: A",
+      "Each generation: A becomes AB; B becomes A",
+      "Generation wanted = 8"
+    ],
+    "question": "How many letters does that generation have, and how many of each kind?",
+    "answer": "55 letters; 34 A and 21 B",
+    "hint": "Track the two letter counts, not the whole word.",
+    "solution": "The counts of A run 1, 1, 2, 3, 5 and onward, reaching 34 at generation 8. The B count is 21, so the word has 55 letters.",
+    "proof": "enumeration",
+    "calc": false
+  },
+  {
+    "n": 53,
+    "part": 3,
+    "title": "A Poem of Twenty Syllables",
+    "intro": "A small poem gives each line a number of syllables from your table. Five lines are printed in the margin. The total on the cover settles the sixth.",
+    "data": [
+      "Positions: T(1) = 1, T(2) = 1.",
+      "Lines 1 to 5, syllables: 1, 1, 2, 3, 5",
+      "Lines = 6",
+      "Total syllables = 20"
+    ],
+    "question": "How many syllables does the sixth line have?",
+    "answer": "8 syllables",
+    "hint": "Add the printed lines, then check the register as well.",
+    "solution": "The printed lines use 1 + 1 + 2 + 3 + 5 = 12 syllables. The total is 20, so the sixth line has 8, exactly the next term.",
+    "proof": "recomputation",
+    "calc": false
+  },
+  {
+    "n": 54,
+    "part": 3,
+    "title": "The Stone Game",
+    "intro": "Two players take stones from one pile, and the last stone wins. A greedy grab only arms your opponent. The card gives the proved way to open.",
+    "data": [
+      "Pile = 54 stones",
+      "First move: take at least 1 stone, but not the whole pile.",
+      "Later moves: take at least 1, and at most twice the last take.",
+      "Card: write the pile as a sum of hidden terms, no two neighbours, from T(2) onward; taking the smallest part wins."
+    ],
+    "question": "What winning first take does the card give?",
+    "answer": "Take 2 stones",
+    "hint": "Write 54 with register terms, keeping neighbours apart.",
+    "solution": "The register gives 54 = 34 + 13 + 5 + 2, with no two neighbours. The smallest part is 2, so the winning opening takes 2 stones.",
+    "proof": "enumeration",
+    "calc": false
+  },
+  {
+    "n": 55,
+    "part": 3,
+    "title": "Two Piles, One Cold Position",
+    "intro": "Another game uses two piles and rewards the player who leaves a cold position. The cold positions are listed by a formula on the card. One value of the dial is yours to compute.",
+    "data": [
+      "The hidden number is x = 1.6180339887, rounded here.",
+      "Card: cold position k is (floor(kx), floor(kx²)), for k = 1, 2, 3, and so on.",
+      "k = 7",
+      "Floor means round down to a whole number."
+    ],
+    "question": "What is the cold position for this k?",
+    "answer": "(11, 18)",
+    "hint": "Compute kx and kx² before rounding anything down.",
+    "solution": "Here 7x is about 11.326 and 7x² is about 18.326. Rounding both down gives the cold position (11, 18).",
+    "proof": "recomputation",
+    "calc": true
+  },
+  {
+    "n": 56,
+    "part": 3,
+    "title": "The Calendar Machine",
+    "intro": "Calendars and continued fractions run on the same machine. A leap year rule is just a fraction wearing a coat. Feed the fraction in and read the dials.",
+    "data": [
+      "Leap fraction: 97/400",
+      "Write it as [0; a, b, c], meaning 1/(a + 1/(b + 1/c)).",
+      "All of a, b, c are positive integers."
+    ],
+    "question": "What are a, b and c?",
+    "answer": "[0; 4, 8, 12]",
+    "hint": "Divide, keep the remainder, and turn the fraction over each time.",
+    "solution": "The steps give 400/97 = 4 with remainder 12, then 97/12 = 8 with remainder 1, then 12. So the fraction is [0; 4, 8, 12].",
+    "proof": "recomputation",
+    "calc": false
+  },
+  {
+    "n": 57,
+    "part": 3,
+    "title": "The Best Small Fraction",
+    "intro": "A calendar maker wants leap days without a huge cycle. The target is printed, and so is the largest cycle allowed. Closeness, not tradition, decides.",
+    "data": [
+      "Target = 0.24219 leap days per year",
+      "Denominator at most 33",
+      "Closeness means the smallest absolute difference from the target."
+    ],
+    "question": "Which fraction with an allowed denominator is closest?",
+    "answer": "8/33",
+    "hint": "For each denominator, only the numerator nearest the target can win.",
+    "solution": "The serious candidates include 7/29 and 8/33. Their distances from the target are about 0.000811 and 0.000234, and no allowed fraction beats 8/33.",
+    "proof": "enumeration",
+    "calc": true
+  },
+  {
+    "n": 58,
+    "part": 3,
+    "title": "A Cap on Dominoes",
+    "intro": "The paving crew returns, but dominoes are now in short supply. Squares are plentiful and the strip is long. Count by how many dominoes actually get used.",
+    "data": [
+      "Strip length = 14",
+      "Tiles: squares of length 1, dominoes of length 2",
+      "At most 2 dominoes may be used."
+    ],
+    "question": "How many patterns are there?",
+    "answer": "80 patterns",
+    "hint": "Count the patterns with no domino, one domino and two dominoes.",
+    "solution": "With no domino there is 1 pattern, with one there are 13, and with two there are 66. The total is 80.",
+    "proof": "enumeration",
+    "calc": false
+  },
+  {
+    "n": 59,
+    "part": 3,
+    "title": "Two Flights and a Landing",
+    "intro": "A staircase breaks into two flights with a landing between them. Everyone must stop on the landing, so no jump crosses it. Count each flight on its own.",
+    "data": [
+      "First flight = 9 steps",
+      "Second flight = 8 steps",
+      "Each move climbs 1 step or 2 steps; the landing is compulsory."
+    ],
+    "question": "How many full routes are there?",
+    "answer": "1870 routes",
+    "hint": "Routes for the flights combine by multiplication.",
+    "solution": "The first flight has 55 routes and the second has 34. Any first route joins any second, giving 55 × 34 = 1870.",
+    "proof": "enumeration",
+    "calc": false
+  },
+  {
+    "n": 60,
+    "part": 3,
+    "title": "The Tournament of Counts",
+    "intro": "Four counting problems walk into the final of Part 3. They look like strangers: stairs, dominoes, passwords and sets. The scoreboard has room for only one number.",
+    "data": [
+      "Positions: T(1) = 1, T(2) = 1.",
+      "Stairs of 12 steps, moves of 1 or 2",
+      "Domino coverings of a 2 by 12 board",
+      "Strings of length 11 over 0 and 1, never two 1s side by side",
+      "Sets from 1 to 11 with no two consecutive numbers"
+    ],
+    "question": "What number do all four counts share, and where does it stand in the hidden sequence?",
+    "answer": "233; position 13",
+    "hint": "Count one problem honestly, then test the others against it.",
+    "solution": "The stairs give 233 routes. The board, the strings and the sets also give 233 each, and the register places 233 at position 13.",
+    "proof": "enumeration",
+    "calc": false
+  }
+]
