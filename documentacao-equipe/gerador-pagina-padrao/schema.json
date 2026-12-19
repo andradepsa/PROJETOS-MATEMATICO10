@@ -1,0 +1,208 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "properties": {
+  "bncc": {
+   "items": {
+    "pattern": "^(EM13|EF[0-9]{2})[A-Z]{2,3}[0-9]{2,3}$",
+    "type": "string"
+   },
+   "minItems": 1,
+   "type": "array"
+  },
+  "cta": {
+   "properties": {
+    "texto": {
+     "type": "string"
+    },
+    "url": {
+     "pattern": "utm_source=.+utm_medium=.+utm_campaign=",
+     "type": "string"
+    }
+   },
+   "required": [
+    "texto",
+    "url"
+   ],
+   "type": "object"
+  },
+  "descricao": {
+   "maxLength": 170,
+   "minLength": 50,
+   "type": "string"
+  },
+  "erros_comuns": {
+   "items": {
+    "type": "string"
+   },
+   "minItems": 1,
+   "type": "array"
+  },
+  "exemplos": {
+   "items": {
+    "required": [
+     "titulo",
+     "enunciado",
+     "solucao"
+    ],
+    "type": "object"
+   },
+   "minItems": 2,
+   "type": "array"
+  },
+  "formula": {
+   "type": "string"
+  },
+  "identificacao": {
+   "properties": {
+    "autor": {
+     "const": "Paulo Sérgio de Andrade"
+    },
+    "email_equipe": {
+     "format": "email",
+     "type": "string"
+    },
+    "fonte": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "autor",
+    "email_equipe",
+    "fonte"
+   ],
+   "type": "object"
+  },
+  "introducao": {
+   "type": "string"
+  },
+  "materia": {
+   "enum": [
+    "Matemática",
+    "Português",
+    "Inglês",
+    "Química",
+    "Física",
+    "História",
+    "Geografia",
+    "Biologia",
+    "Filosofia",
+    "Sociologia",
+    "Literatura",
+    "Conhecimentos Gerais",
+    "Informática"
+   ]
+  },
+  "questoes": {
+   "items": {
+    "required": [
+     "enunciado",
+     "gabarito"
+    ],
+    "type": "object"
+   },
+   "minItems": 3,
+   "type": "array"
+  },
+  "slug": {
+   "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+   "type": "string"
+  },
+  "titulo": {
+   "pattern": "\\| Matemático 10$",
+   "type": "string"
+  },
+  "trilhas": {
+   "items": {
+    "description": "titulo legível, nunca slug cru; url do matematico10.com.br",
+    "required": [
+     "titulo",
+     "url"
+    ],
+    "type": "object"
+   },
+   "type": "array",
+   "minItems": 1
+  },
+  "etapas": {
+   "type": "array",
+   "minItems": 5,
+   "maxItems": 5,
+   "description": "OBRIGATÓRIO (ordem de Paulo 2026-12-19): exatamente 5 etapas x 2 questões = 10 questões, cada uma com 3 alternativas distintas, resposta dentro das opções e porque. JSON sem etapas/alternativas REPROVA e nada gera.",
+   "items": {
+    "type": "object",
+    "required": [
+     "tag",
+     "objetivo",
+     "titulo",
+     "texto",
+     "questoes"
+    ],
+    "properties": {
+     "tag": {
+      "type": "string"
+     },
+     "objetivo": {
+      "type": "string"
+     },
+     "titulo": {
+      "type": "string"
+     },
+     "texto": {
+      "type": "string"
+     },
+     "formula": {
+      "type": "string"
+     },
+     "questoes": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "object",
+       "required": [
+        "q",
+        "opcoes",
+        "resposta",
+        "porque"
+       ],
+       "properties": {
+        "q": {
+         "type": "string"
+        },
+        "opcoes": {
+         "type": "array",
+         "minItems": 3,
+         "maxItems": 3
+        },
+        "resposta": {
+         "type": "string"
+        },
+        "porque": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "required": [
+  "slug",
+  "titulo",
+  "descricao",
+  "materia",
+  "identificacao",
+  "bncc",
+  "introducao",
+  "formula",
+  "exemplos",
+  "erros_comuns",
+  "questoes",
+  "cta",
+  "trilhas",
+  "etapas"
+ ],
+ "title": "Página padrão Central de Estudos (trilhas-v2) — Matemático 10",
+ "type": "object"
+}

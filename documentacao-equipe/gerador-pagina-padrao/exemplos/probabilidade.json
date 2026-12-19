@@ -1,0 +1,209 @@
+{
+  "bncc": [
+    "EM13MAT310",
+    "EM13MAT311"
+  ],
+  "cta": {
+    "texto": "Comprar o Rota 10 na Hotmart",
+    "url": "https://go.hotmart.com/P108938350Y?utm_source=matematico10&utm_medium=enem&utm_campaign=probabilidade"
+  },
+  "descricao": "Probabilidade para o ENEM: casos favoráveis, complemento e retirada sem reposição, com exemplos resolvidos e mini-treino com gabarito comentado.",
+  "erros_comuns": [
+    "Não ajustar os casos na segunda retirada sem reposição.",
+    "Somar probabilidades quando a situação pede 'e depois' (é multiplicação).",
+    "Esquecer o complemento em 'pelo menos um'."
+  ],
+  "exemplos": [
+    {
+      "enunciado": "Ao lançar um dado comum de 6 faces, qual é a probabilidade de sair número par?",
+      "solucao": "Favoráveis: 2, 4 e 6 (3 casos); possíveis: 6. P = 3 ÷ 6 = 1/2 = 50%.",
+      "titulo": "Um dado"
+    },
+    {
+      "enunciado": "Urna com 3 bolas vermelhas e 2 azuis. Retirando duas sem reposição, probabilidade de as duas serem vermelhas?",
+      "solucao": "3/5 × 2/4 = 6/20 = 3/10 = 30%.",
+      "titulo": "Retirada sem reposição"
+    }
+  ],
+  "formula": "P = favoráveis ÷ possíveis · P(não) = 1 − P(sim)",
+  "identificacao": {
+    "autor": "Paulo Sérgio de Andrade",
+    "email_equipe": "andradepsageral2@gmail.com",
+    "fonte": "matematico10.com.br/projetos/enem/probabilidade-no-enem"
+  },
+  "introducao": "Probabilidade é a razão entre casos favoráveis e casos possíveis, quando todos têm a mesma chance. O resultado fica entre 0 e 1.",
+  "materia": "Matemática",
+  "questoes": [
+    {
+      "enunciado": "Lançando duas moedas, probabilidade de duas caras?",
+      "gabarito": "1/2 × 1/2 = 1/4 = 25%."
+    },
+    {
+      "enunciado": "Num baralho de 52 cartas, probabilidade de tirar um ás?",
+      "gabarito": "4 ÷ 52 = 1/13 (≈ 7,7%)."
+    },
+    {
+      "enunciado": "Se a probabilidade de chover é 70%, qual é a de não chover?",
+      "gabarito": "100% − 70% = 30%."
+    }
+  ],
+  "slug": "probabilidade-no-enem",
+  "titulo": "Probabilidade no ENEM: complemento e sem reposição | Matemático 10",
+  "trilhas": [
+    {
+      "titulo": "Probabilidade: espaço amostral e eventos",
+      "url": "https://www.matematico10.com.br/projetos/B/"
+    },
+    {
+      "titulo": "Análise combinatória: permutações, arranjos e combinações",
+      "url": "https://www.matematico10.com.br/projetos/B/"
+    }
+  ],
+  "etapas": [
+    {
+      "tag": "Conceito",
+      "objetivo": "Calcular probabilidade como favoráveis sobre possíveis.",
+      "titulo": "Probabilidade é favoráveis ÷ possíveis",
+      "texto": "Probabilidade é a razão entre casos favoráveis e casos possíveis, quando todos têm a mesma chance. O resultado fica entre 0 e 1. Exemplo: num dado, pares são 2, 4 e 6: 3 ÷ 6 = 1/2 = 50%.",
+      "formula": "P = favoráveis ÷ possíveis",
+      "questoes": [
+        {
+          "q": "Ao lançar um dado comum de 6 faces, qual é a probabilidade de sair número par?",
+          "opcoes": [
+            "1/3",
+            "1/2",
+            "2/3"
+          ],
+          "resposta": "1/2",
+          "porque": "Favoráveis 2, 4 e 6: 3 ÷ 6 = 1/2."
+        },
+        {
+          "q": "Lançando uma moeda honesta, qual é a probabilidade de sair cara?",
+          "opcoes": [
+            "1/4",
+            "1/2",
+            "1"
+          ],
+          "resposta": "1/2",
+          "porque": "Um caso favorável em dois possíveis: 1/2."
+        }
+      ]
+    },
+    {
+      "tag": "Complemento",
+      "objetivo": "Usar o complemento em 'não' e 'pelo menos um'.",
+      "titulo": "P(não) = 1 − P(sim)",
+      "texto": "Quando a pergunta é pelo contrário, calcule o direto e subtraia de 1. Se chover tem 70%, não chover tem 30%. Esquecer o complemento em 'pelo menos um' é erro clássico.",
+      "formula": "P(não) = 1 − P(sim)",
+      "questoes": [
+        {
+          "q": "Se a probabilidade de chover é 70%, qual é a de não chover?",
+          "opcoes": [
+            "30%",
+            "70%",
+            "100%"
+          ],
+          "resposta": "30%",
+          "porque": "100% − 70% = 30%."
+        },
+        {
+          "q": "Num baralho de 52 cartas, qual é a probabilidade de NÃO tirar um ás?",
+          "opcoes": [
+            "1/13",
+            "12/13",
+            "4/52"
+          ],
+          "resposta": "12/13",
+          "porque": "Ás é 4/52 = 1/13; o complemento é 12/13."
+        }
+      ]
+    },
+    {
+      "tag": "Eventos em sequência",
+      "objetivo": "Multiplicar em 'e depois'.",
+      "titulo": "'E depois' é multiplicação",
+      "texto": "Quando um evento acontece e depois outro, multiplique as probabilidades. Somar nesse caso é o erro clássico. Exemplo: duas caras em duas moedas é 1/2 × 1/2 = 1/4.",
+      "formula": "P(A e depois B) = P(A) × P(B)",
+      "questoes": [
+        {
+          "q": "Lançando duas moedas, qual é a probabilidade de duas caras?",
+          "opcoes": [
+            "1/2",
+            "1/4",
+            "3/4"
+          ],
+          "resposta": "1/4",
+          "porque": "1/2 × 1/2 = 1/4 = 25%."
+        },
+        {
+          "q": "Num baralho de 52 cartas, qual é a probabilidade de tirar um ás?",
+          "opcoes": [
+            "1/52",
+            "1/13",
+            "4/13"
+          ],
+          "resposta": "1/13",
+          "porque": "São 4 ases em 52 cartas: 4 ÷ 52 = 1/13."
+        }
+      ]
+    },
+    {
+      "tag": "Sem reposição",
+      "objetivo": "Ajustar os casos na segunda retirada.",
+      "titulo": "Sem reposição, o total diminui",
+      "texto": "Retirando sem reposição, a segunda retirada tem um caso a menos. Urna com 3 vermelhas e 2 azuis: duas vermelhas é 3/5 × 2/4 = 3/10. Não ajustar é o erro que mais custa ponto.",
+      "formula": "3/5 × 2/4 = 3/10",
+      "questoes": [
+        {
+          "q": "Urna com 3 bolas vermelhas e 2 azuis. Retirando duas sem reposição, qual é a probabilidade de as duas serem vermelhas?",
+          "opcoes": [
+            "9/25",
+            "3/10",
+            "3/5"
+          ],
+          "resposta": "3/10",
+          "porque": "3/5 × 2/4 = 6/20 = 3/10."
+        },
+        {
+          "q": "Na mesma urna, depois de sair uma vermelha, qual é a probabilidade de a segunda também ser vermelha?",
+          "opcoes": [
+            "3/5",
+            "2/4",
+            "2/5"
+          ],
+          "resposta": "2/4",
+          "porque": "Restam 2 vermelhas em 4 bolas: 2/4."
+        }
+      ]
+    },
+    {
+      "tag": "Pelo menos um",
+      "objetivo": "Resolver 'pelo menos um' pelo complemento.",
+      "titulo": "Pelo menos um = 1 − nenhum",
+      "texto": "Em 'pelo menos um', calcule nenhum e subtraia de 1. Em duas moedas, pelo menos uma cara é 1 − 1/4 = 3/4, pois nenhuma cara é só coroa-coroa.",
+      "formula": "P(pelo menos um) = 1 − P(nenhum)",
+      "questoes": [
+        {
+          "q": "Lançando duas moedas, qual é a probabilidade de pelo menos uma cara?",
+          "opcoes": [
+            "1/4",
+            "1/2",
+            "3/4"
+          ],
+          "resposta": "3/4",
+          "porque": "Nenhuma cara é 1/4; 1 − 1/4 = 3/4."
+        },
+        {
+          "q": "Em 'um evento e depois outro', o certo é:",
+          "opcoes": [
+            "somar as probabilidades",
+            "multiplicar as probabilidades",
+            "subtrair as probabilidades"
+          ],
+          "resposta": "multiplicar as probabilidades",
+          "porque": "'E depois' pede multiplicação, não soma."
+        }
+      ]
+    }
+  ]
+}
