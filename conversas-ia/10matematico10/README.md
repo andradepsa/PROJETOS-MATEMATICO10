@@ -39,3 +39,7 @@ Conta da equipe de IAs do Projeto Geral, identificada pelo e-mail 10matematico10
 ## Pacote Archive desta conta
 
 Ver README-PACOTE.md na raiz do pacote: conteúdo, exclusões de segurança (perfil navegador/cookies/logins, .env, *.pem, *.key, id_rsa*, credentials*, node_modules, .git) e como juntar as partes. Sem senha.
+
+## Estenotipia
+
+- Regra de Paulo (2026-12-24): estenotipia só para texto longo e código longo, só na escrita de códigos e na escrita dos papers. Escrever acordes curtos e expandir com o programa (https://github.com/andradepsa/dragonfly/tree/main/program/estenotipia; como usar em https://andradepsa.github.io/fly/submit.html). Texto curto não usa estenotipia.
